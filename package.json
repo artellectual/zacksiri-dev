@@ -13,58 +13,54 @@
     "deploy": "wrangler deploy",
     "deploy:dry-run": "wrangler deploy --dry-run",
     "sync": "astro sync",
+    "sync:repos": "node scripts/sync-repos.mjs",
     "astro": "astro",
     "format:check": "prettier --check . --plugin=prettier-plugin-astro",
     "format": "prettier --write . --plugin=prettier-plugin-astro",
     "cz": "cz",
-    "prepare": "husky install",
+    "prepare": "husky",
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/markdown-remark": "^7.3.4",
-    "@astrojs/rss": "^4.0.19",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/rss": "^4.0.20",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^7.4.2",
+    "astro": "^7.5.3",
     "fuse.js": "^7.5.0",
     "github-slugger": "^2.0.0",
     "remark-collapse": "^0.1.2",
     "remark-toc": "^9.0.0",
-    "satori": "^0.10.14",
-    "tailwindcss": "^3.4.19",
-    "typescript": "^5.9.3"
+    "satori": "^0.67.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@astrojs/react": "^7.1.1",
-    "@astrojs/sitemap": "^3.7.4",
-    "@divriots/jampack": "^0.34.2",
+    "@astrojs/react": "^7.1.11",
+    "@astrojs/sitemap": "^3.7.8",
+    "@divriots/jampack": "^0.35.0",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/typography": "^0.5.20",
-    "@types/github-slugger": "^1.3.0",
-    "@types/react": "^18.3.31",
-    "@types/react-dom": "^18.3.7",
-    "@typescript-eslint/parser": "^8.72.0",
-    "astro-eslint-parser": "^0.16.3",
-    "autoprefixer": "^10.6.1",
-    "commitizen": "^4.3.2",
-    "cz-conventional-changelog": "^3.3.0",
-    "eslint": "^8.57.1",
-    "eslint-plugin-astro": "^0.31.4",
-    "husky": "^8.0.3",
-    "lint-staged": "^17.6.0",
-    "oxc-transform-react": "^0.145.0",
-    "postcss": "^8.5.31",
-    "prettier": "^3.9.10",
-    "prettier-plugin-astro": "^0.13.0",
-    "prettier-plugin-tailwindcss": "^0.5.14",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "wrangler": "4.152.0"
-  },
-  "overrides": {
-    "@astrojs/react": {
-      "@vitejs/plugin-react": "6.1.1"
-    }
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "astro-eslint-parser": "^3.2.0",
+    "commitizen": "^5.0.1",
+    "cz-conventional-changelog": "^4.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "oxc-transform-react": "^0.156.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "wrangler": "4.177.0"
   },
   "config": {
     "commitizen": {
@@ -75,5 +71,8 @@
     "*.{js,jsx,ts,tsx,md,mdx,json,astro}": [
       "prettier --write --plugin=prettier-plugin-astro"
     ]
+  },
+  "overrides": {
+    "@swc/core": "1.16.2"
   }
 }

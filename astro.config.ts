@@ -2,8 +2,7 @@ import { defineConfig } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
-import autoprefixer from "autoprefixer";
-import tailwindcss from "tailwindcss";
+import tailwindcss from "@tailwindcss/vite";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
 import { SITE } from "./src/config";
@@ -32,12 +31,7 @@ export default defineConfig({
     },
   },
   vite: {
-    css: {
-      // @astrojs/tailwind does not support Astro 7. Retain Tailwind 3 directly.
-      postcss: {
-        plugins: [tailwindcss(), autoprefixer()],
-      },
-    },
+    plugins: [tailwindcss()],
     optimizeDeps: {
       exclude: ["@resvg/resvg-js"],
     },

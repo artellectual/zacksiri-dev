@@ -88,3 +88,94 @@ test("Tailwind directives are compiled and code highlighting is retained", async
     /astro-code/
   );
 });
+
+test("the timeline and the work page both list every repository", async () => {
+  const repos = JSON.parse(
+    await readFile(new URL("../src/data/repos.json", import.meta.url), "utf8")
+  );
+  const home = await read("index.html");
+  const work = await read("work/index.html");
+  for (const { url } of repos) {
+    assert.ok(home.includes(`href="${url}"`), `Missing from timeline: ${url}`);
+    assert.ok(work.includes(`href="${url}"`), `Missing from /work/: ${url}`);
+  }
+});
+
+test("every year on the timeline is a button and every bar can be zoomed", async () => {
+  const home = await read("index.html");
+  const repos = JSON.parse(
+    await readFile(new URL("../src/data/repos.json", import.meta.url), "utf8")
+  );
+  const years = [...home.matchAll(/data-year="?(\d{4})/g)].map(m => m[1]);
+  assert.deepEqual(
+    years,
+    Array.from({ length: 17 }, (_, i) => String(2010 + i))
+  );
+  const bars = home.match(/<a\b[^>]*\bbar era\b[^>]*>/g) ?? [];
+  assert.equal(bars.length, repos.length);
+  for (const bar of bars) {
+    assert.match(bar, /data-start="?\d{4}-\d{2}/);
+    assert.match(bar, /data-end="?\d{4}-\d{2}/);
+  }
+});
+
+test("contact details from the resume are never published", async () => {
+  const files = await readdir(dist, { recursive: true });
+  assert.ok(!files.some(file => file.endsWith(".pdf")));
+  for (const file of files.filter(file => file.endsWith(".html"))) {
+    const html = await read(file.split(path.sep).join("/"));
+    assert.doesNotMatch(html, /@gmail\.com|tel:/i, file);
+  }
+});
+
+test("every product on the home page has a part in the drawing", async () => {
+  const html = await read("index.html");
+  for (const name of ["macus", "exos", "memovee", "tama", "opsmaru"]) {
+    assert.match(html, new RegExp(`<li[^>]*data-part="${name}"`), name);
+    assert.match(html, new RegExp(`<g[^>]*data-part="[^"]*${name}`), name);
+  }
+});
+
+test("the home page opens with the latest journal entry", async () => {
+  const files = await readdir(
+    new URL("../src/content/journal/", import.meta.url)
+  );
+  const ids = files.map(file => file.replace(/\.md$/, "")).sort();
+  const home = await read("index.html");
+  const journal = await read("journal/index.html");
+  const at = home.search(new RegExp(`<article[^>]*id="?${ids.at(-1)}`));
+  assert.ok(at > 0 && at < home.indexOf("<h1"), "Latest entry is not first");
+  assert.equal(home.match(/<article\b/g)?.length, 1);
+  const order = [...journal.matchAll(/<article[^>]*id="?([\d-]+)/g)];
+  assert.deepEqual(
+    order.map(match => match[1]),
+    ids.reverse()
+  );
+});
+
+test("a week shows one square for each pull request it counts", async () => {
+  const html = await read("journal/index.html");
+  for (const entry of html.split("<article").slice(1)) {
+    const total = Number(entry.match(/<strong[^>]*>(\d+)</)[1]);
+    assert.equal(entry.match(/<i\b/g).length, total);
+    const counts = [...entry.matchAll(/<span[^>]*\bcount\b[^>]*>(\d+)</g)];
+    assert.equal(
+      counts.reduce((sum, match) => sum + Number(match[1]), 0),
+      total
+    );
+  }
+});
+
+test("the site has its own icon in every format browsers ask for", async () => {
+  const home = await read("index.html");
+  for (const file of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"])
+    assert.ok(home.includes(`/${file}`), `Not linked: ${file}`);
+  assert.match(
+    await read("favicon.svg"),
+    /#4e84ff[\s\S]*#a76ae0[\s\S]*#ef6fff/
+  );
+  const ico = await readFile(new URL("favicon.ico", dist));
+  assert.deepEqual([...ico.subarray(0, 6)], [0, 0, 1, 0, 3, 0]);
+  const touch = await readFile(new URL("apple-touch-icon.png", dist));
+  assert.equal(touch.readUInt32BE(16), 180);
+});

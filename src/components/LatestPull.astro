@@ -1,0 +1,81 @@
+---
+// Works as a plain link to GitHub. The script swaps in the latest pull request.
+const query = "author:zacksiri is:pr is:merged is:public";
+const all = `https://github.com/search?type=pullrequests&q=${encodeURIComponent(query)}`;
+---
+
+<p id="latest-pull">
+  <span class="label">Latest on GitHub</span>
+  <span class="line"
+    ><a href={all} class="text-link">See my merged pull requests</a>
+    <span class="meta"></span></span
+  >
+</p>
+
+<style>
+  p {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 20px;
+    align-items: baseline;
+    padding-top: 16px;
+    border-top: 1px solid rgb(var(--color-border));
+  }
+  .label,
+  .meta {
+    color: rgb(var(--color-muted));
+  }
+  /* One line, whatever the title, so the page doesn't jump when it arrives. */
+  .line {
+    display: flex;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .meta {
+    flex: none;
+  }
+  @media (max-width: 720px) {
+    p {
+      grid-template-columns: minmax(0, 1fr);
+      /* Room for a title on two lines. */
+      min-height: 7em;
+      align-content: start;
+    }
+    .line {
+      display: block;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>
+
+<script>
+  import { ago } from "@utils/ago";
+
+  async function load() {
+    const root = document.querySelector("#latest-pull");
+    const link = root?.querySelector("a");
+    const meta = root?.querySelector(".meta");
+    if (!link || !meta) return;
+    try {
+      const response = await fetch("/api/activity");
+      if (!response.ok) return;
+      const { title, url, repo, mergedAt } = await response.json();
+      const when = ago(new Date(mergedAt), new Date());
+      if (!title || !when || !String(url).startsWith("https://github.com/"))
+        return;
+      link.textContent = title;
+      link.title = title;
+      link.href = url;
+      meta.textContent = `merged into ${String(repo).split("/").pop()} ${when}`;
+    } catch {
+      // Offline, or running without the Worker: the plain link stays.
+    }
+  }
+
+  document.addEventListener("astro:page-load", load);
+</script>

@@ -17,15 +17,22 @@ export interface Props {
 const { currentPage, totalPages, paginatedPosts } = Astro.props;
 ---
 
-<Layout title={`Posts | ${SITE.title}`}>
+<Layout title={`Writing | ${SITE.title}`}>
   <Header activeNav="posts" />
-  <Main pageTitle="Posts" pageDesc="All the articles I've posted.">
+  <Main
+    pageTitle="Writing"
+    pageDesc="Notes on things I built and what I learned building them."
+  >
+    <p class="browse">
+      <a href="/tags/" class="text-link">Browse by tag</a>
+      <a href="https://upmaru.com/blog" class="text-link"
+        >Newer posts on the Upmaru blog</a
+      >
+    </p>
     <ul>
-      {
-        paginatedPosts.map(({ data, id }) => (
-          <Card href={`/posts/${id}/`} frontmatter={data} />
-        ))
-      }
+      {paginatedPosts.map(({ data, id }) => (
+        <Card href={`/posts/${id}/`} frontmatter={data} />
+      ))}
     </ul>
   </Main>
 
@@ -38,3 +45,12 @@ const { currentPage, totalPages, paginatedPosts } = Astro.props;
 
   <Footer noMarginTop={totalPages > 1} />
 </Layout>
+
+<style>
+  .browse {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: -20px 0 28px;
+  }
+</style>

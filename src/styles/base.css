@@ -1,24 +1,42 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../../tailwind.config.cjs";
+
+@utility focus-outline {
+  &:focus-visible {
+    @apply outline-skin-fill no-underline outline-2 outline-offset-1 outline-dashed;
+  }
+}
 
 @layer base {
   :root,
   html[data-theme="light"] {
-    --color-fill: 251, 254, 251;
-    --color-text-base: 40, 39, 40;
-    --color-accent: 0, 108, 172;
-    --color-card: 230, 230, 230;
-    --color-card-muted: 205, 205, 205;
-    --color-border: 236, 233, 233;
+    color-scheme: light;
+    --color-fill: 255, 255, 255;
+    --color-text-base: 22, 17, 21;
+    --color-muted: 101, 91, 98;
+    --color-accent: 107, 63, 212;
+    --color-card: 244, 240, 243;
+    --color-card-muted: 226, 219, 224;
+    --color-border: 224, 217, 222;
+    /* 2010 to now, after the Upmaru ring. The pink is deeper here than in the
+       brand so it keeps 3:1 contrast on white. */
+    --era: linear-gradient(to right, #4e84ff 15%, #8a5ad8 62%, #d64fe6);
+    /* The same colours, deep enough for white text on top. */
+    --era-deep: linear-gradient(to right, #2f62e8 15%, #7440cf 62%, #b02cc2);
+    --on-era: #fff;
   }
   html[data-theme="dark"] {
-    --color-fill: 0, 1, 35;
-    --color-accent: 97, 123, 255;
-    --color-text-base: 234, 237, 243;
-    --color-card: 33, 34, 83;
-    --color-card-muted: 12, 14, 79;
-    --color-border: 48, 63, 138;
+    color-scheme: dark;
+    --color-fill: 21, 17, 20;
+    --color-text-base: 244, 239, 242;
+    --color-muted: 174, 163, 170;
+    --color-accent: 185, 156, 255;
+    --color-card: 39, 33, 37;
+    --color-card-muted: 60, 51, 57;
+    --color-border: 58, 50, 55;
+    --era: linear-gradient(to right, #4e84ff 15%, #a76ae0 62%, #ef6fff);
+    --era-deep: var(--era);
+    --on-era: #0c0a10;
   }
   #sun-svg,
   html[data-theme="dark"] #moon-svg {
@@ -29,48 +47,43 @@
     display: block;
   }
   body {
-    @apply flex min-h-[100svh] flex-col bg-skin-fill font-mono text-skin-base 
-    selection:bg-skin-accent selection:bg-opacity-70 selection:text-skin-inverted;
+    @apply bg-skin-fill text-skin-base selection:bg-skin-accent/70 selection:text-skin-inverted flex min-h-[100svh] flex-col font-sans;
   }
-  section,
-  footer {
-    @apply mx-auto max-w-3xl px-4;
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* A slice of the 2010 to now gradient. See shade() in src/data/timeline.ts. */
+  .era {
+    background-image: var(--era);
+    background-repeat: no-repeat;
+  }
+  /* Page gutter and maximum width, shared by the header, footer and sections. */
+  .wrap {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: clamp(16px, 4vw, 48px);
   }
   a {
-    @apply outline-2 outline-offset-1 outline-skin-fill 
-    focus-visible:no-underline focus-visible:outline-dashed;
+    @apply focus-outline;
   }
   svg {
-    @apply inline-block h-6 w-6 fill-skin-base group-hover:fill-skin-accent;
+    @apply fill-skin-base group-hover:fill-skin-accent inline-block h-6 w-6;
   }
   svg.icon-tabler {
-    @apply inline-block h-6 w-6 scale-125 fill-transparent 
-    stroke-current stroke-2 opacity-90 group-hover:fill-transparent 
-    sm:scale-110;
+    @apply inline-block h-6 w-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110;
   }
   .prose {
-    @apply prose-headings:!mb-3 prose-headings:!text-skin-base 
-    prose-h3:italic prose-p:!text-skin-base 
-    prose-a:!text-skin-base prose-a:!decoration-dashed prose-a:underline-offset-8
-    hover:prose-a:text-skin-accent prose-blockquote:!border-l-skin-accent
-    prose-blockquote:border-opacity-50 prose-blockquote:opacity-80
-    prose-figcaption:!text-skin-base prose-figcaption:opacity-70
-    prose-strong:!text-skin-base
-
-    
-    prose-code:rounded prose-code:bg-skin-card 
-    prose-code:bg-opacity-75 prose-code:p-1 
-    prose-code:before:!content-none prose-code:after:!content-none
-    prose-ol:!text-skin-base 
-    prose-ul:overflow-x-clip prose-ul:!text-skin-base prose-li:marker:!text-skin-accent
-    prose-table:text-skin-base prose-th:border
-    prose-th:border-skin-line prose-td:border 
-    prose-td:border-skin-line prose-img:!my-2 
-    prose-img:mx-auto prose-img:border-2 
-    prose-img:border-skin-line prose-hr:!border-skin-line;
+    @apply prose-headings:!mb-3 prose-headings:!text-skin-base prose-p:!text-skin-base prose-a:!text-skin-base prose-a:!decoration-dashed prose-a:underline-offset-8 prose-a:hover:text-skin-accent prose-blockquote:!border-l-skin-accent/50 prose-blockquote:opacity-80 prose-figcaption:!text-skin-base prose-figcaption:opacity-70 prose-strong:!text-skin-base prose-code:rounded prose-code:bg-skin-card/75 prose-code:p-1 prose-code:before:!content-none prose-code:after:!content-none prose-ol:!text-skin-base prose-ul:overflow-x-clip prose-ul:!text-skin-base prose-li:marker:!text-skin-accent prose-table:text-skin-base prose-th:border prose-th:border-skin-line prose-td:border prose-td:border-skin-line prose-img:!my-2 prose-img:mx-auto prose-img:border-2 prose-img:border-skin-line prose-hr:!border-skin-line;
   }
   .prose a {
-    @apply break-words hover:!text-skin-accent;
+    @apply hover:!text-skin-accent break-words;
   }
   .prose thead th:first-child,
   tbody td:first-child,
@@ -81,7 +94,7 @@
     @apply mb-2;
   }
   .prose details {
-    @apply inline-block cursor-pointer select-none text-skin-base;
+    @apply text-skin-base inline-block cursor-pointer select-none;
   }
   .prose summary {
     @apply focus-outline;
@@ -129,7 +142,26 @@
   .display-none {
     @apply hidden;
   }
-  .focus-outline {
-    @apply outline-2 outline-offset-1 outline-skin-fill focus-visible:no-underline focus-visible:outline-dashed;
-  }
+}
+
+/* Outside any layer, so the article styles on the About page don’t override them. */
+.page-title {
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 600;
+  line-height: 1.08;
+}
+.section-title {
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 600;
+  line-height: 1.12;
+}
+.text-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.text-link:hover {
+  color: rgb(var(--color-accent));
+  text-decoration-thickness: 2px;
 }

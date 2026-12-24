@@ -1,13 +1,13 @@
 import type { Site, SocialObjects } from "./types";
 
 export const SITE: Site = {
-  website: "https://zacksiri.dev/", // replace this with your deployed domain
+  website: "https://zacksiri.dev/",
   author: "Zack Siri",
-  desc: "A minimal, responsive and SEO-friendly Astro blog theme.",
-  title: "zacksiri.dev",
-  ogImage: "astropaper-og.jpg",
+  desc: "Zack Siri is a software engineer in Bangkok who solves product problems for organizations, with more than 20 years of building products and tools.",
+  title: "Zack Siri",
+  ogImage: "og.png",
   lightAndDarkMode: true,
-  postPerPage: 3,
+  postPerPage: 10,
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
 };
 

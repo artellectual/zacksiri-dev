@@ -4,42 +4,27 @@ import { type CollectionEntry } from "astro:content";
 import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
 
-const fetchFonts = async () => {
-  // Regular Font
-  const fontFileRegular = await fetch(
-    "https://www.1001fonts.com/download/font/ibm-plex-mono.regular.ttf"
-  );
-  const fontRegular: ArrayBuffer = await fontFileRegular.arrayBuffer();
+const FONT = "Bai Jamjuree";
+const FONT_URL =
+  "https://cdn.jsdelivr.net/fontsource/fonts/bai-jamjuree@5.2.5/latin";
 
-  // Bold Font
-  const fontFileBold = await fetch(
-    "https://www.1001fonts.com/download/font/ibm-plex-mono.bold.ttf"
-  );
-  const fontBold: ArrayBuffer = await fontFileBold.arrayBuffer();
-
-  return { fontRegular, fontBold };
+const fetchFont = async (weight: 400 | 600) => {
+  const url = `${FONT_URL}-${weight}-normal.ttf`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Font request failed: ${url}`);
+  return {
+    name: FONT,
+    data: await response.arrayBuffer(),
+    weight,
+    style: "normal" as const,
+  };
 };
-
-const { fontRegular, fontBold } = await fetchFonts();
 
 const options: SatoriOptions = {
   width: 1200,
   height: 630,
   embedFont: true,
-  fonts: [
-    {
-      name: "IBM Plex Mono",
-      data: fontRegular,
-      weight: 400,
-      style: "normal",
-    },
-    {
-      name: "IBM Plex Mono",
-      data: fontBold,
-      weight: 600,
-      style: "normal",
-    },
-  ],
+  fonts: await Promise.all([fetchFont(400), fetchFont(600)]),
 };
 
 function svgBufferToPngBuffer(svg: string) {

@@ -11,8 +11,6 @@ author: Zack Siri
 featured: false
 ---
 
-# Self provisioning Ecto based Application
-
 [Uplink](https://github.com/upmaru/uplink) our cluster management tool does a few things:
 
 - Manage deployments
