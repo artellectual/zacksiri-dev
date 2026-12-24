@@ -7,14 +7,14 @@ const currentUrlPath = Astro.url.pathname.replace(/\/+$/, "");
 const breadcrumbList = currentUrlPath.split("/").slice(1);
 
 // if breadcrumb is Home > Posts > 1 <etc>
-// replace Posts with Writing (page number)
+// replace Posts with Thoughts (page number)
 breadcrumbList[0] === "posts" &&
   breadcrumbList.splice(
     0,
     2,
     Number(breadcrumbList[1]) > 1
-      ? `Writing (page ${breadcrumbList[1]})`
-      : "Writing"
+      ? `Thoughts (page ${breadcrumbList[1]})`
+      : "Thoughts"
   );
 
 // if breadcrumb is Home > Tags > [tag] > [page] <etc>

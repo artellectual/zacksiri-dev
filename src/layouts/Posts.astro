@@ -17,16 +17,16 @@ export interface Props {
 const { currentPage, totalPages, paginatedPosts } = Astro.props;
 ---
 
-<Layout title={`Writing | ${SITE.title}`}>
+<Layout title={`Thoughts | ${SITE.title}`}>
   <Header activeNav="posts" />
   <Main
-    pageTitle="Writing"
+    pageTitle="Thoughts"
     pageDesc="Notes on things I built and what I learned building them."
   >
     <p class="browse">
       <a href="/tags/" class="text-link">Browse by tag</a>
       <a href="https://upmaru.com/blog" class="text-link"
-        >Newer posts on the Upmaru blog</a
+        >More posts on the Upmaru blog</a
       >
     </p>
     <ul>
