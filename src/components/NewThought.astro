@@ -1,0 +1,67 @@
+---
+import { getCollection } from "astro:content";
+import getSortedPosts from "@utils/getSortedPosts";
+
+// Shown for the first 30 days after a post comes out, counted when the site is
+// built, so that "new" stays true.
+const DAYS = 30;
+const [post] = getSortedPosts(await getCollection("blog"));
+const age = post && Date.now() - post.data.pubDatetime.getTime();
+const fresh = post && age < DAYS * 86_400_000;
+---
+
+{fresh && <a class="new-thought" href={`/posts/${post.id}/`}>
+  <span class="wrap">
+    <span> New thought: <strong>{post.data.title}</strong> </span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 12h15M13 6l6 6-6 6" />
+    </svg>
+  </span>
+</a>}
+
+<style>
+  .new-thought {
+    display: block;
+    background: var(--era-deep);
+    color: var(--on-era);
+    line-height: 1.35;
+  }
+  .new-thought .wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding-block: 9px;
+  }
+  strong {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .new-thought:hover strong {
+    text-decoration-thickness: 2px;
+  }
+  .new-thought:focus-visible {
+    outline: 2px dashed var(--on-era);
+    outline-offset: -5px;
+  }
+  svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    svg {
+      transition: transform 0.2s;
+    }
+    .new-thought:hover svg {
+      transform: translateX(4px);
+    }
+  }
+</style>
