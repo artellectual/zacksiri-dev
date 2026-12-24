@@ -32,43 +32,35 @@ const jobRows = Math.max(...CAREER.map(job => job.row)) + 1;
 
   {/* The same repositories are listed as text on /work/, linked below. */}
   <div class="bars" aria-hidden="true">
-    {
-      groups.map(({ label, bars, rows }) => (
-        <div class="lane">
-          <span class="name">{label}</span>
-          <div class="track" style={`--rows:${rows}`}>
-            {bars.map(({ item, left, width, row }) => (
-              <a
-                href={item.url}
-                tabindex="-1"
-                class="bar era"
-                style={`left:min(${left.toFixed(2)}%, 100% - 7px);width:${width.toFixed(2)}%;--row:${row};${shade(left, width)}`}
-                data-name={item.name}
-                data-years={years(item.start, item.end)}
-                data-note={item.description}
-                data-archived={item.archived ? "" : undefined}
-              />
-            ))}
-          </div>
-        </div>
-      ))
-    }
+    {groups.map(({ label, bars, rows }) => <div class="lane">
+      <span class="name">{label}</span>
+      <div class="track" style={`--rows:${rows}`}>
+        {bars.map(({ item, left, width, row }) => (
+          <a
+            href={item.url}
+            tabindex="-1"
+            class="bar era"
+            style={`left:min(${left.toFixed(2)}%, 100% - 7px);width:${width.toFixed(2)}%;--row:${row};${shade(left, width)}`}
+            data-name={item.name}
+            data-years={years(item.start, item.end)}
+            data-note={item.description}
+            data-archived={item.archived ? "" : undefined}
+          />
+        ))}
+      </div>
+    </div>)}
     <div class="lane jobs">
       <span class="name">Day job</span>
       <div class="track" style={`--rows:${jobRows}`}>
-        {
-          CAREER.map(job => {
-            const { left, width } = place(job.start, job.end);
-            return (
-              <span
-                class:list={["job", job.label]}
-                style={`left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;--row:${job.row}`}
-              >
-                <span>{job.company}</span>
-              </span>
-            );
-          })
-        }
+        {CAREER.map(job => {
+          const { left, width } = place(job.start, job.end);
+          return <span
+            class:list={["job", job.label]}
+            style={`left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;--row:${job.row}`}
+          >
+            <span>{job.company}</span>
+          </span>;
+        })}
       </div>
     </div>
   </div>

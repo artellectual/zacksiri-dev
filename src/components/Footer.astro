@@ -16,13 +16,9 @@ const names: Record<string, string> = { Twitter: "X", Github: "GitHub" };
   <div class="wrap">
     <p>Zack Siri, Bangkok. {currentYear}</p>
     <ul>
-      {
-        SOCIALS.filter(social => social.active).map(social => (
-          <li>
-            <a href={social.href}>{names[social.name] ?? social.name}</a>
-          </li>
-        ))
-      }
+      {SOCIALS.filter(social => social.active).map(social => <li>
+        <a href={social.href}>{names[social.name] ?? social.name}</a>
+      </li>)}
       <li><a href="/rss.xml">RSS</a></li>
     </ul>
   </div>

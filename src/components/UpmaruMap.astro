@@ -82,32 +82,27 @@ const y = (value: number) => `${(((value - Y) / H) * 100).toFixed(2)}%`;
   >
     <defs set:html={defs} />
     <g set:html={body} />
-    {
-      LABELS.map(({ part, lines = [], dots = [] }) => (
-        <g class="part leader" data-part={part}>
-          {lines.map(d => (
-            <path d={`M${d}`} />
-          ))}
-          {dots.map(([cx, cy]) => (
-            <circle cx={cx} cy={cy} r="5" />
-          ))}
-        </g>
-      ))
-    }
+    {LABELS.map(({ part, lines = [], dots = [] }) => <g
+      class="part leader"
+      data-part={part}
+    >
+      {lines.map(d => (
+        <path d={`M${d}`} />
+      ))}
+      {dots.map(([cx, cy]) => (
+        <circle cx={cx} cy={cy} r="5" />
+      ))}
+    </g>)}
   </svg>
-  {
-    LABELS.map(({ part, name, role, at, align }) => (
-      <p
-        class:list={["part label", align]}
-        data-part={part}
-        style={`--x:${x(at[0])};--y:${y(at[1])}`}
-        aria-hidden="true"
-      >
-        <strong>{name}</strong>
-        <span>{role}</span>
-      </p>
-    ))
-  }
+  {LABELS.map(({ part, name, role, at, align }) => <p
+    class:list={["part label", align]}
+    data-part={part}
+    style={`--x:${x(at[0])};--y:${y(at[1])}`}
+    aria-hidden="true"
+  >
+    <strong>{name}</strong>
+    <span>{role}</span>
+  </p>)}
 </div>
 
 <style>

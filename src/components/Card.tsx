@@ -13,14 +13,14 @@ export default function Card({ href, frontmatter, secHeading = true }: Props) {
   const Heading = secHeading ? "h2" : "h3";
 
   return (
-    <li className="border-t border-skin-line py-6">
+    <li className="border-skin-line border-t py-6">
       <a
         href={href}
-        className="inline-block underline-offset-4 hover:text-skin-accent hover:underline"
+        className="hover:text-skin-accent inline-block underline-offset-4 hover:underline"
       >
         <Heading
           style={{ viewTransitionName: slugifyStr(title) }}
-          className="text-2xl font-semibold leading-tight"
+          className="text-2xl leading-tight font-semibold"
         >
           {title}
         </Heading>
@@ -28,7 +28,7 @@ export default function Card({ href, frontmatter, secHeading = true }: Props) {
       <Datetime
         pubDatetime={pubDatetime}
         modDatetime={modDatetime}
-        className="mb-2 mt-1"
+        className="mt-1 mb-2"
       />
       <p className="line-clamp-3">{description}</p>
     </li>

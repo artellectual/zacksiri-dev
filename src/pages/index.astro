@@ -90,58 +90,47 @@ const postDate = (date: Date) =>
       </div>
       <UpmaruMap />
       <ul>
-        {
-          NOW_BUILDING.map(({ part, question, products, answer }) => (
-            <li class="part" data-part={part}>
-              <h3>{question}</h3>
-              <p>{answer}</p>
-              <p class="links">
-                {products.map(({ name, href }) => (
-                  <a {href} class="text-link">
-                    {name}
-                  </a>
-                ))}
-              </p>
-            </li>
-          ))
-        }
+        {NOW_BUILDING.map(({ part, question, products, answer }) => <li
+          class="part"
+          data-part={part}
+        >
+          <h3>{question}</h3>
+          <p>{answer}</p>
+          <p class="links">
+            {products.map(({ name, href }) => <a {href} class="text-link">
+              {name}
+            </a>)}
+          </p>
+        </li>)}
       </ul>
     </section>
 
     <section class="wrap work" aria-labelledby="work-title">
       <h2 id="work-title" class="section-title">Problems I’ve worked on</h2>
       <ol>
-        {
-          WORK.map(item => {
-            const { left, width } = place(item.start, item.end);
-            return (
-              <li>
-                <span
-                  class="span era"
-                  aria-hidden="true"
-                  style={`left:min(${left.toFixed(2)}%, 100% - 10px);width:${width.toFixed(2)}%;${shade(left, width)}`}
-                />
-                <h3>{item.problem}</h3>
-                <div>
-                  <p class="what">
-                    <strong>{item.name}</strong>
-                    <span>{item.when}</span>
-                  </p>
-                  <p>{item.answer}</p>
-                  {item.links.length > 0 && (
-                    <p class="links">
-                      {item.links.map(link => (
-                        <a href={link.href} class="text-link">
-                          {link.label}
-                        </a>
-                      ))}
-                    </p>
-                  )}
-                </div>
-              </li>
-            );
-          })
-        }
+        {WORK.map(item => {
+          const { left, width } = place(item.start, item.end);
+          return <li>
+            <span
+              class="span era"
+              aria-hidden="true"
+              style={`left:min(${left.toFixed(2)}%, 100% - 10px);width:${width.toFixed(2)}%;${shade(left, width)}`}
+            />
+            <h3>{item.problem}</h3>
+            <div>
+              <p class="what">
+                <strong>{item.name}</strong>
+                <span>{item.when}</span>
+              </p>
+              <p>{item.answer}</p>
+              {item.links.length > 0 && <p class="links">
+                {item.links.map(link => <a href={link.href} class="text-link">
+                  {link.label}
+                </a>)}
+              </p>}
+            </div>
+          </li>;
+        })}
       </ol>
       <a href="/work/" class="text-link more">Browse every public repository</a>
     </section>
@@ -158,17 +147,13 @@ const postDate = (date: Date) =>
           </p>
         </div>
         <ul>
-          {
-            UPSTREAM.map(({ project, fix, year, href }) => (
-              <li>
-                <a {href}>
-                  <strong>{project}</strong>
-                  <span class="fix">{fix}</span>
-                  <span class="year">{year}</span>
-                </a>
-              </li>
-            ))
-          }
+          {UPSTREAM.map(({ project, fix, year, href }) => <li>
+            <a {href}>
+              <strong>{project}</strong>
+              <span class="fix">{fix}</span>
+              <span class="year">{year}</span>
+            </a>
+          </li>)}
         </ul>
       </div>
     </section>
@@ -176,19 +161,13 @@ const postDate = (date: Date) =>
     <section class="wrap split career" aria-labelledby="career-title">
       <h2 id="career-title" class="section-title">Where I’ve worked</h2>
       <ol>
-        {
-          CAREER.map(job => (
-            <li>
-              <span class="year">{job.when}</span>
-              <div>
-                <h3>
-                  {job.company}, <span>{job.role}</span>
-                </h3>
-                <p>{job.summary}</p>
-              </div>
-            </li>
-          ))
-        }
+        {CAREER.map(job => <li>
+          <span class="year">{job.when}</span>
+          <div>
+            <h3>{job.company}, <span>{job.role}</span></h3>
+            <p>{job.summary}</p>
+          </div>
+        </li>)}
       </ol>
     </section>
 
@@ -198,19 +177,15 @@ const postDate = (date: Date) =>
         <a href="/posts/" class="text-link more">All posts</a>
       </div>
       <ul>
-        {
-          posts.map(({ title, date, href, site }) => (
-            <li>
-              <a {href}>
-                <span>
-                  <strong>{title}</strong>
-                  {site && <span class="site">{site}</span>}
-                </span>
-                <span class="year">{postDate(date)}</span>
-              </a>
-            </li>
-          ))
-        }
+        {posts.map(({ title, date, href, site }) => <li>
+          <a {href}>
+            <span>
+              <strong>{title}</strong>
+              {site && <span class="site">{site}</span>}
+            </span>
+            <span class="year">{postDate(date)}</span>
+          </a>
+        </li>)}
       </ul>
     </section>
   </main>
@@ -219,6 +194,8 @@ const postDate = (date: Date) =>
 </Layout>
 
 <style>
+  @reference "../styles/base.css";
+
   section {
     --gap: clamp(64px, 9vw, 128px);
   }

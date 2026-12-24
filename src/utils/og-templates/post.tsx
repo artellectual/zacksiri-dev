@@ -7,6 +7,7 @@ export default (post: CollectionEntry<"blog">) => (
       background: "#6b3fd4",
       color: "#fff",
       width: "100%",
+      boxSizing: "border-box",
       height: "100%",
       display: "flex",
       flexDirection: "column",

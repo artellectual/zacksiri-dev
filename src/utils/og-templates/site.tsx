@@ -39,6 +39,7 @@ export default () => {
         background: "#fff",
         color: "#161115",
         width: "100%",
+        boxSizing: "border-box",
         height: "100%",
         display: "flex",
         flexDirection: "column",

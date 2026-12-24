@@ -36,19 +36,23 @@ npm run build
 
 ## Dependency maintenance
 
-The site uses Astro 7 with React 18 and Tailwind CSS 3. Blog collections are
+The site uses Astro 7 with React 19 and Tailwind CSS 4. Blog collections are
 defined in `src/content.config.ts` with the Content Layer glob loader. Existing
 frontmatter `slug` values become entry IDs, preserving published post URLs.
 
 `astro.config.ts` explicitly keeps the unified Markdown processor and the existing
-remark plugins. Tailwind runs through Vite's PostCSS configuration instead of the
-incompatible `@astrojs/tailwind` integration. React 19 and Tailwind 4 are separate
-migrations, not requirements for this Astro upgrade.
+remark plugins. Tailwind runs through `@tailwindcss/vite`, with its theme in
+`tailwind.config.cjs`. A component that uses `@apply` needs an `@reference` to
+`src/styles/base.css` at the top of its `<style>`.
 
-The scoped `@vitejs/plugin-react` override in `package.json` is intentional:
-`@astrojs/react@7.1.1` requires `oxc-transform-react@^0.145.0`, but plugin-react
-`6.1.2` requires `^0.152.0`. Pinning the plugin to `6.1.1` keeps the peer versions
-compatible. Recheck these upstream requirements before removing the override.
+Astro's `compressHTML: true` and Prettier's `astroCompressHTML: "html"` must match.
+Otherwise formatting a file adds spaces around links.
+
+Two packages are held below their latest version. Recheck them when updating:
+
+- `typescript` stays on 6.0. `@astrojs/check` and `@typescript-eslint/parser` don't
+  support version 7 yet.
+- `oxc-transform-react` stays below 0.157, the limit set by `@astrojs/react`.
 
 After updating dependencies, validate with:
 

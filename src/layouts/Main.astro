@@ -19,25 +19,25 @@ const { props } = Astro;
 
 <Breadcrumbs />
 <main id="main-content">
-  {
-    "titleTransition" in props ? (
-      <h1>
-        {props.pageTitle[0]}
-        <span transition:name={props.titleTransition}>
-          {props.pageTitle[1]}
-        </span>
-      </h1>
-    ) : (
-      <h1>{props.pageTitle}</h1>
-    )
-  }
+  {"titleTransition" in props ? (
+    <h1>
+      {props.pageTitle[0]}
+      <span transition:name={props.titleTransition}>
+        {props.pageTitle[1]}
+      </span>
+    </h1>
+  ) : (
+    <h1>{props.pageTitle}</h1>
+  )}
   <p class="page-desc">{props.pageDesc}</p>
   <slot />
 </main>
 
 <style>
+  @reference "../styles/base.css";
+
   #main-content {
-    @apply mx-auto w-full max-w-3xl px-4 pb-12 pt-4;
+    @apply mx-auto w-full max-w-3xl px-4 pt-4 pb-12;
   }
   #main-content h1 {
     font-size: clamp(34px, 5vw, 52px);
@@ -45,7 +45,7 @@ const { props } = Astro;
     line-height: 1.08;
   }
   .page-desc {
-    @apply mb-10 mt-3;
+    @apply mt-3 mb-10;
     color: rgb(var(--color-muted));
   }
 </style>

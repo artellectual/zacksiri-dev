@@ -16,9 +16,9 @@ const archived = repos.filter(repo => repo.archived).length;
   <main id="main-content" class="wrap">
     <h1 class="page-title">Every public repository</h1>
     <p class="lead">
-      {repos.length} repositories I’ve committed to since 2011, latest activity first.
-      {archived} are archived, and I’ve left them up because the code is still worth
-      reading.
+      {repos.length} repositories I’ve committed to since 2011, latest activity
+      first. {archived} are archived, and I’ve left them up because the code is
+      still worth reading.
     </p>
 
     <form id="repo-filter" role="search">
@@ -32,48 +32,40 @@ const archived = repos.filter(repo => repo.archived).length;
           <input type="radio" name="group" value="" checked />
           <span>All</span>
         </label>
-        {
-          GROUPS.map(group => (
-            <label>
-              <input type="radio" name="group" value={group.id} />
-              <span>{group.label}</span>
-            </label>
-          ))
-        }
+        {GROUPS.map(group => <label>
+          <input type="radio" name="group" value={group.id} />
+          <span>{group.label}</span>
+        </label>)}
       </fieldset>
     </form>
 
     <p id="repo-count" role="status">{repos.length} repositories</p>
     <ul id="repo-list">
-      {
-        repos.map(repo => (
-          <li
-            data-group={repo.group}
-            data-text={`${repo.name} ${repo.owner} ${repo.description} ${repo.language ?? ""}`.toLowerCase()}
-          >
-            <a href={repo.url}>
-              <i
-                class="era"
-                style={shade(place(repo.end, repo.end).left, 0)}
-                aria-hidden="true"
-              />
-              <strong>{repo.name}</strong>
-              <span class="note">{repo.description}</span>
-              <span class="meta">
-                {[
-                  repo.language,
-                  repo.stars > 0 &&
-                    `${repo.stars} ${repo.stars === 1 ? "star" : "stars"}`,
-                  repo.archived && "archived",
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-              </span>
-              <span class="when">{years(repo.start, repo.end)}</span>
-            </a>
-          </li>
-        ))
-      }
+      {repos.map(repo => <li
+        data-group={repo.group}
+        data-text={`${repo.name} ${repo.owner} ${repo.description} ${repo.language ?? ""}`.toLowerCase()}
+      >
+        <a href={repo.url}>
+          <i
+            class="era"
+            style={shade(place(repo.end, repo.end).left, 0)}
+            aria-hidden="true"
+          />
+          <strong>{repo.name}</strong>
+          <span class="note">{repo.description}</span>
+          <span class="meta">
+            {[
+              repo.language,
+              repo.stars > 0 &&
+                `${repo.stars} ${repo.stars === 1 ? "star" : "stars"}`,
+              repo.archived && "archived",
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </span>
+          <span class="when">{years(repo.start, repo.end)}</span>
+        </a>
+      </li>)}
     </ul>
   </main>
   <Footer />

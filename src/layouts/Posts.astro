@@ -30,11 +30,9 @@ const { currentPage, totalPages, paginatedPosts } = Astro.props;
       >
     </p>
     <ul>
-      {
-        paginatedPosts.map(({ data, id }) => (
-          <Card href={`/posts/${id}/`} frontmatter={data} />
-        ))
-      }
+      {paginatedPosts.map(({ data, id }) => (
+        <Card href={`/posts/${id}/`} frontmatter={data} />
+      ))}
     </ul>
   </Main>
 
