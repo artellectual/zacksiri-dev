@@ -237,3 +237,15 @@ test("the brick drawing has as many bricks as the post says", async () => {
   assert.match(html, /house is 300\s+bricks/);
   assert.match(html, /100,000/);
 });
+
+test("the posts are called Thoughts everywhere", async () => {
+  const home = await read("index.html");
+  const posts = await read("posts/index.html");
+  assert.match(home, /<h2[^>]*>\s*Thoughts\s*<\/h2>/);
+  assert.match(posts, /<title>Thoughts \|/);
+  assert.match(posts, /<h1[^>]*>\s*Thoughts\s*<\/h1>/);
+  for (const html of [home, posts]) {
+    assert.match(html, /href="?\/posts\/[^>]*>\s*Thoughts\s*</);
+    assert.doesNotMatch(html, />\s*Writing\s*</);
+  }
+});
