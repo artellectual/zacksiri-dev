@@ -2,13 +2,14 @@
 import { SITE } from "@config";
 
 export interface Props {
-  activeNav?: "work" | "posts" | "tags" | "about" | "search";
+  activeNav?: "work" | "journal" | "posts" | "tags" | "about" | "search";
 }
 
 const { activeNav } = Astro.props;
 
 const links = [
   { id: "work", label: "Work", href: "/work/" },
+  { id: "journal", label: "Journal", href: "/journal/" },
   { id: "posts", label: "Writing", href: "/posts/" },
   { id: "about", label: "About", href: "/about/" },
 ];
@@ -21,6 +22,7 @@ const links = [
     <nav aria-label="Main">
       {links.map(({ id, label, href }) => <a
         {href}
+        class={id}
         aria-current={activeNav === id ? "page" : undefined}
       >
         {label}
@@ -118,6 +120,12 @@ const links = [
   .icon[aria-current] svg {
     fill: rgb(var(--color-accent));
   }
+  @media (max-width: 460px) {
+    /* No room for five links. The home page opens with the journal. */
+    nav .journal {
+      display: none;
+    }
+  }
   @media (max-width: 420px) {
     .wrap {
       gap: 4px;
@@ -132,6 +140,19 @@ const links = [
     }
     .icon {
       min-width: 34px;
+    }
+  }
+  @media (max-width: 350px) {
+    .logo {
+      font-size: 16px;
+    }
+    nav a,
+    button {
+      padding-inline: 4px;
+      font-size: 14px;
+    }
+    .icon {
+      min-width: 32px;
     }
   }
 </style>

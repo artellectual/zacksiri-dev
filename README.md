@@ -4,19 +4,24 @@ Zack Siri's personal site: selected work, every public repository, and writing.
 
 ## Content
 
-| What                                  | Where                            |
-| ------------------------------------- | -------------------------------- |
-| Problems and projects, upstream fixes | `src/data/work.ts`               |
-| What Upmaru is building               | `src/data/now.ts`                |
-| Posts on other sites                  | `src/data/elsewhere.ts`          |
-| Jobs                                  | `src/data/career.ts`             |
-| Repositories (timeline and `/work/`)  | `src/data/repos.json`, generated |
-| Posts                                 | `src/content/blog/`              |
-| Colours for both themes               | top of `src/styles/base.css`     |
+| What                                    | Where                            |
+| --------------------------------------- | -------------------------------- |
+| Problems and projects, upstream fixes   | `src/data/work.ts`               |
+| What Upmaru is building                 | `src/data/now.ts`                |
+| Weekly journal, latest on the home page | `src/content/journal/`           |
+| Posts on other sites                    | `src/data/elsewhere.ts`          |
+| Jobs                                    | `src/data/career.ts`             |
+| Repositories (timeline and `/work/`)    | `src/data/repos.json`, generated |
+| Posts                                   | `src/content/blog/`              |
+| Colours for both themes                 | top of `src/styles/base.css`     |
 
 `npm run sync:repos` refreshes `repos.json` from GitHub. It needs the
 [GitHub CLI](https://cli.github.com), signed in, and writes only public,
 non-fork repositories with commits by the author.
+
+A journal entry is one Markdown file per week, named after its first day. `merged`
+lists the pull requests merged on each day from `start` to `end`, one number per day.
+Days are in UTC, so the counts match GitHub's search, which each project links to.
 
 ## Tools
 

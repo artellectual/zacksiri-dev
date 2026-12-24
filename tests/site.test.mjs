@@ -135,3 +135,47 @@ test("every product on the home page has a part in the drawing", async () => {
     assert.match(html, new RegExp(`<g[^>]*data-part="[^"]*${name}`), name);
   }
 });
+
+test("the home page opens with the latest journal entry", async () => {
+  const files = await readdir(
+    new URL("../src/content/journal/", import.meta.url)
+  );
+  const ids = files.map(file => file.replace(/\.md$/, "")).sort();
+  const home = await read("index.html");
+  const journal = await read("journal/index.html");
+  const at = home.search(new RegExp(`<article[^>]*id="?${ids.at(-1)}`));
+  assert.ok(at > 0 && at < home.indexOf("<h1"), "Latest entry is not first");
+  assert.equal(home.match(/<article\b/g)?.length, 1);
+  const order = [...journal.matchAll(/<article[^>]*id="?([\d-]+)/g)];
+  assert.deepEqual(
+    order.map(match => match[1]),
+    ids.reverse()
+  );
+});
+
+test("a week shows one square for each pull request it counts", async () => {
+  const html = await read("journal/index.html");
+  for (const entry of html.split("<article").slice(1)) {
+    const total = Number(entry.match(/<strong[^>]*>(\d+)</)[1]);
+    assert.equal(entry.match(/<i\b/g).length, total);
+    const counts = [...entry.matchAll(/<span[^>]*\bcount\b[^>]*>(\d+)</g)];
+    assert.equal(
+      counts.reduce((sum, match) => sum + Number(match[1]), 0),
+      total
+    );
+  }
+});
+
+test("the site has its own icon in every format browsers ask for", async () => {
+  const home = await read("index.html");
+  for (const file of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"])
+    assert.ok(home.includes(`/${file}`), `Not linked: ${file}`);
+  assert.match(
+    await read("favicon.svg"),
+    /#4e84ff[\s\S]*#a76ae0[\s\S]*#ef6fff/
+  );
+  const ico = await readFile(new URL("favicon.ico", dist));
+  assert.deepEqual([...ico.subarray(0, 6)], [0, 0, 1, 0, 3, 0]);
+  const touch = await readFile(new URL("apple-touch-icon.png", dist));
+  assert.equal(touch.readUInt32BE(16), 180);
+});

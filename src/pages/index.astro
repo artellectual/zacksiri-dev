@@ -5,12 +5,16 @@ import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import UpmaruMap from "@components/UpmaruMap.astro";
 import RepoTimeline from "@components/RepoTimeline.astro";
+import JournalEntry from "@components/JournalEntry.astro";
 import getSortedPosts from "@utils/getSortedPosts";
+import { getJournal } from "@utils/journal";
 import { CAREER } from "../data/career";
 import { place, shade } from "../data/timeline";
 import { ELSEWHERE } from "../data/elsewhere";
 import { NOW_BUILDING } from "../data/now";
 import { UPSTREAM, WORK } from "../data/work";
+
+const [latest] = await getJournal();
 
 const posts = [
   ...getSortedPosts(await getCollection("blog")).map(({ data, id }) => ({
@@ -34,6 +38,14 @@ const postDate = (date: Date) =>
 <Layout title="Zack Siri, software engineer">
   <Header />
   <main id="main-content">
+    <section class="journal" aria-label="Latest from the journal">
+      <div class="wrap">
+        <JournalEntry entry={latest} byline="Zack’s journal">
+          <a href="/journal/" class="text-link more">Earlier weeks</a>
+        </JournalEntry>
+      </div>
+    </section>
+
     <section class="hero wrap">
       <div class="intro">
         <h1>I solve product problems and see them through.</h1>
@@ -199,8 +211,17 @@ const postDate = (date: Date) =>
   section {
     --gap: clamp(64px, 9vw, 128px);
   }
+  .journal {
+    background: rgb(var(--color-card));
+  }
+  .journal .wrap {
+    padding-block: clamp(28px, 3.4vw, 48px);
+  }
+  .journal .more {
+    margin-top: 10px;
+  }
   .hero {
-    padding-block: clamp(20px, 3vw, 40px) clamp(40px, 5vw, 72px);
+    padding-block: clamp(36px, 4.4vw, 64px) clamp(40px, 5vw, 72px);
   }
   .intro {
     display: grid;
