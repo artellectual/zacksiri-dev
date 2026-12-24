@@ -214,6 +214,11 @@ test("every page loads Watchdog once and no other tracker", async () => {
     assert.match(external[0][0], /data-site="?wd_785a2e34220744a084e2/);
     assert.match(external[0][0], /\sdefer/);
     assert.doesNotMatch(html, /plausible\.io/);
+    const filter = html.indexOf("__firefox__");
+    assert.ok(
+      filter > 0 && filter < external[0].index,
+      `Errors from visitors' own browsers are not filtered on ${page}`
+    );
   }
 });
 

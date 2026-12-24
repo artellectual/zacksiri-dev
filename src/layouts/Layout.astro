@@ -60,6 +60,22 @@ const socialImageURL = new URL(
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={socialImageURL} />
 
+    <!-- Firefox and Brave on iPhone, and the browsers inside some Android apps,
+      run scripts of their own on every page. Keep the errors those throw out of
+      Watchdog. This has to come before it. -->
+    <script is:inline>
+      ["error", "unhandledrejection"].forEach(type =>
+        window.addEventListener(
+          type,
+          event => {
+            const message = event.message || event.reason?.message || "";
+            if (/__firefox__|Java object is gone/.test(message))
+              event.stopImmediatePropagation();
+          },
+          true
+        )
+      );
+    </script>
     <script
       is:inline
       defer
