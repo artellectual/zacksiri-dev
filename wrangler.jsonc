@@ -8,6 +8,8 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
   },
+  // Needed by `wrangler preview`, which Cloudflare runs for branches other than master.
+  "previews": {},
   "observability": {
     "enabled": true,
     "traces": {
