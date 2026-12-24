@@ -1,7 +1,7 @@
 ---
 title: I Used to Place Every Brick
 pubDatetime: 2026-12-24T00:00:00Z
-description: Coding by hand was like building with a few hundred Lego bricks, one at a time. With coding agents I look after hundreds of thousands at once, and the job has changed with them.
+description: With a few hundred bricks I had to compromise on what I built. With coding agents one person can build the whole vision, so ambition, focus and checking the work matter more than ever.
 tags:
   - ai
   - agents
@@ -12,39 +12,58 @@ featured: true
 ---
 
 import BrickScale from "@components/BrickScale.astro";
+import FocusScale from "@components/FocusScale.astro";
 import JobWall from "@components/JobWall.astro";
 
 For most of my career, writing software felt like building with Lego. I'd pick up a brick, work out where it went, press it down and reach for the next one. A function, a test, a migration. What I was working on at any time might be a few hundred bricks, and I had placed every one of them.
+
+A few hundred bricks doesn't build everything you can imagine. It builds a house. The rest of what I had in mind stayed an outline.
 
 I don't work like that anymore. Coding agents place the bricks now, and they place far more of them than I ever could.
 
 <BrickScale />
 
-## Knowing every brick
+## The part I used to leave out
+
+When you can only place a few hundred bricks, you compromise. I'd start with a whole city in mind, count the bricks I could afford, and choose which house to build. That was usually the sensible decision. It still meant that what I shipped was never the full vision, only the part of it that fitted.
+
+That limit is mostly gone. One person can now build the whole thing.
+
+So I think it's more important than ever to have big dreams. When anybody can put up a house in an afternoon, one more house doesn't stand out. What makes your work distinct is what you set out to build, and whether you see it through to the end.
+
+## Making it hold together
 
 Placing bricks one by one was slow, but it gave me something I didn't notice at the time. I knew the whole build. When a wall was weak I usually knew which brick to look at, because I remembered putting it there.
 
-That knowledge came free with the work. At a hundred thousand bricks it doesn't. I didn't place most of them, and I can't inspect each one. So the question I ask has changed from "is this brick in the right place?" to "will this wall hold?"
+At a hundred thousand bricks I don't get that for free. I didn't place most of them, and I can't inspect each one. Every tower can look fine by itself and still not add up to a city.
 
-That moves my effort to different places. I spend it on the plan before anything is built, on the joints where two parts meet, and on tests that prove the wall holds when I'm not looking at it.
+That's the hard part now. The plan has to be cohesive before anything is built, because agents will follow a muddled plan as quickly as a clear one. The joints where two parts meet need the most attention. And every part has to be tested and verified, because an agent saying it's finished doesn't mean it is.
 
-## Many builds at once
+## Many parts at once
 
-Between 30 November and 24 December I had 342 pull requests merged across 16 repositories. [My journal](/journal/) shows them week by week. Among them were a TLS library, a desktop app, a website, and a system that checks what an agent is allowed to do. By hand, I would have had to pick one.
+Between 30 November and 24 December I had 342 pull requests merged across 16 repositories. [My journal](/journal/) shows them week by week. There's a TLS library, a desktop app, a website, and a system that checks what an agent is allowed to do. They look like separate projects, but most of them are parts of one: software that lets an organization own its AI. By hand, I would have had to pick one part and leave the rest as an outline.
 
-Typing speed isn't what limits me now. Attention is. While one agent is building, another is waiting for an answer, and a third has finished something I need to read. Every time I switch, I have to remember what that build is for, make a decision and move on. Starting one more is easy. Knowing which one needs me next is the hard part.
+Typing speed isn't what limits me now. Attention is. While one agent is building, another is waiting for an answer, and a third has finished something I need to read. Starting one more is easy. Knowing which one needs me next is the hard part.
 
-Speed also makes a wrong turn more expensive. An agent will build the wrong thing just as quickly and neatly as the right one. A vague idea used to cost me an afternoon before I noticed the problem. Now it can come back as a finished tower.
+## Discipline used to come free
+
+There's a danger in all this power. It has never been easier to get distracted.
+
+Before, the work itself kept me focused. I couldn't chase every idea, because I didn't have the bricks. Now I can start on any idea the moment I have it, and every new start feels like progress. Nothing stops me except me.
+
+<FocusScale />
+
+Both sides have the same number of bricks. The only difference is whether they all went into one vision.
+
+That's why I think discipline matters more now than it did when we were held back by the work. Before I start something, I need to ask whether it belongs to the vision. If it doesn't, it can wait, however good the idea is and however cheap it would be to build.
 
 ## The job got wider
-
-So the biggest change for me isn't in the code at all.
 
 When building was slow, it made sense to divide the work. Someone talked to the customers, someone decided what to build, someone designed it, and the software engineer built it. Building took all the time one person had, so it could be a whole job.
 
 <JobWall />
 
-Now that building takes less of my time, the question left over is what to build. The answer isn't in the codebase. It's with the people who use the product.
+Now that building takes less of my time, the question left over is whether it's the right vision. The answer isn't in the codebase. It's with the people who use the product.
 
 I got an early look at this as a CTO, when I worked directly with customers to connect their systems to ours. You find out what your product is really like when you watch somebody else try to build on it. Back then that work sat beside the engineering. Today I think it's the centre of it.
 
@@ -56,4 +75,4 @@ I can judge a wall from a distance because I spent more than 20 years up close. 
 
 I don't have a good answer yet for how somebody starting today learns that. I've taught programming for a long time, and I keep coming back to the same thought: place some bricks by hand first. You need to know how a wall is made before you can look after a city of them.
 
-I used to know every brick. Now I need to know who the building is for.
+I used to know every brick. Now I need to know what the city is for, who will live in it, and when to say no to another tower.

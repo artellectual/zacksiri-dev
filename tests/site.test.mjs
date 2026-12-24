@@ -218,16 +218,22 @@ test("every page loads Watchdog once and no other tracker", async () => {
 });
 
 test("the brick drawing has as many bricks as the post says", async () => {
-  const { house, city, HOUSE_BRICKS, CITY_BRICKS } =
+  const { house, city, scattered, HOUSE_BRICKS, CITY_BRICKS } =
     await import("../src/utils/bricks.ts");
   assert.equal(house().length, HOUSE_BRICKS);
   for (const aspect of [0.6, 0.8, 1.1, 1.5, 2.2]) {
-    const { builds } = city(aspect);
-    const total = builds.reduce((sum, { count }) => sum + count, HOUSE_BRICKS);
-    assert.equal(total, CITY_BRICKS, `at ${aspect}`);
+    const town = city(aspect);
+    const add = (sum, { count }) => sum + count;
+    const { builds } = town;
+    assert.equal(builds.reduce(add, HOUSE_BRICKS), CITY_BRICKS, `at ${aspect}`);
+    // The distracted version has as many, and still fits the picture.
+    const mess = scattered(town);
+    assert.equal(mess.reduce(add, 0), CITY_BRICKS, `scattered at ${aspect}`);
+    assert.ok(Math.max(...mess.map(({ h }) => h)) <= town.height);
   }
   const html = await read("posts/i-used-to-place-every-brick/index.html");
   assert.match(html, /data-bricks/);
+  assert.match(html, /data-focus="?many/);
   assert.match(html, /house is 300\s+bricks/);
   assert.match(html, /100,000/);
 });

@@ -47,7 +47,7 @@ export function house(): Brick[] {
 }
 
 // Outlines, from 0 to 1 across and up.
-type Shape = (across: number, up: number) => boolean;
+export type Shape = (across: number, up: number) => boolean;
 const side = (across: number) => Math.abs(across - 0.5) * 2;
 const steps: Shape = (a, u) => side(a) < (u < 0.45 ? 1 : u < 0.75 ? 0.7 : 0.38);
 const spire: Shape = (a, u) => side(a) < (u < 0.7 ? 0.86 : (1 - u) * 2.6);
@@ -84,6 +84,7 @@ export type Build = {
   /** Position of each brick, from the bottom row up. */
   bricks: Float32Array;
   count: number;
+  shape: Shape;
 };
 export type City = {
   width: number;
@@ -126,6 +127,7 @@ export function city(aspect: number): City {
         h,
         bricks: Float32Array.from(found),
         count: found.length / 2,
+        shape,
       };
       x += w + gap;
       return build;
@@ -147,5 +149,60 @@ export function city(aspect: number): City {
   let spare = total(result) - wanted;
   for (let i = 0; spare > 0; i = (i + 1) % result.builds.length, spare--)
     result.builds[i].count--;
+  return result;
+}
+
+/** How many things are under way in the distracted version. */
+export const STARTED = 30;
+
+/**
+ * The same 100,000 bricks at the same scale as the city, spread over things that
+ * have nothing to do with it. Each is the bottom part of something bigger.
+ */
+export function scattered({ width, height }: City): Build[] {
+  // A fixed sequence, so everybody sees the same mess.
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const plans = Array.from({ length: STARTED }, () => ({
+    shape: SKYLINE[Math.floor(random() * SKYLINE.length)][0],
+    share: 0.6 + random() * 0.9,
+    tall: 0.35 + random() * 0.65,
+    done: 0.35 + random() * 0.25,
+  }));
+  const share = plans.reduce((sum, plan) => sum + plan.share, 0);
+  const gap = width * 0.004;
+  const room = width - gap * (STARTED - 1);
+
+  const lay = (scale: number): Build[] => {
+    let x = 0;
+    return plans.map(plan => {
+      const w = (room * plan.share) / share;
+      const h = height * plan.tall * scale;
+      const rows = Math.floor(h / ROW);
+      const shape: Shape = (across, up) => plan.shape(across, up * plan.done);
+      const found: number[] = [];
+      for (let row = 0; row < rows; row++)
+        for (let left = row % 2; left + 2 <= w; left += 2)
+          if (shape((left + 1) / w, (row + 0.5) / rows))
+            found.push(x + left, row);
+      const bricks = Float32Array.from(found);
+      const build = { x, w, h, bricks, count: found.length / 2, shape };
+      x += w + gap;
+      return build;
+    });
+  };
+  const total = (builds: Build[]) =>
+    builds.reduce((sum, { count }) => sum + count, 0);
+
+  let low = 0.2;
+  let high = 2;
+  for (let i = 0; i < 24; i++) {
+    const middle = (low + high) / 2;
+    if (total(lay(middle)) < CITY_BRICKS) low = middle;
+    else high = middle;
+  }
+  const result = lay(high);
+  let spare = total(result) - CITY_BRICKS;
+  for (let i = 0; spare > 0; i = (i + 1) % STARTED, spare--) result[i].count--;
   return result;
 }
