@@ -249,3 +249,18 @@ test("the posts are called Thoughts everywhere", async () => {
     assert.doesNotMatch(html, />\s*Writing\s*</);
   }
 });
+
+test("a new post is announced above the journal while it is new", async () => {
+  const home = await read("index.html");
+  const posts = await read("posts/index.html");
+  const newest = posts.match(/href="?(\/posts\/[a-z0-9-]+\/)/)[1];
+  const page = await read(`${newest.slice(1)}index.html`);
+  const [, date] = page.match(/published_time" content="?([^">\s]+)/);
+  const bar = home.match(/<a[^>]*\bnew-thought\b[^>]*>/);
+  if (Date.now() - new Date(date) < 29 * 86_400_000) {
+    assert.ok(bar, "No bar for a new post");
+    assert.ok(bar[0].includes(newest), "The bar links to an older post");
+    assert.ok(bar.index < home.indexOf("<article"), "The bar is not on top");
+  }
+  assert.doesNotMatch(posts, /<a[^>]*\bnew-thought\b/);
+});
