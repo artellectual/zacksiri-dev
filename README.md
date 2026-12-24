@@ -73,8 +73,8 @@ mise exec -- npm run deploy:dry-run
 mise exec -- npm audit
 ```
 
-`npm test` checks the existing build output: published URLs, RSS/sitemap links,
-social images, removed video embeds, redirects, and compiled styles. Build first.
+`npm test` checks the Worker and the existing build output: published URLs, RSS/sitemap
+links, social images, removed video embeds, redirects, and compiled styles. Build first.
 
 An `npm audit` failure should be reviewed separately from build success. Some
 remaining advisories require framework/toolchain migrations; do not use
@@ -87,7 +87,7 @@ This repository is configured for Cloudflare Workers Builds.
 ### Cloudflare Workers
 
 `wrangler.jsonc` configures the `zacksiri-dev` Worker to serve `dist/` as static
-assets. There is no Worker script, backend, or Astro server adapter. Unknown
+assets, without an Astro server adapter. Only `/api/activity` runs code. Unknown
 paths return the site's `404.html` with a 404 status, and `public/_redirects`
 preserves the old jump-consistent-hashing post URL with an HTTP 301. Astro also
 generates an HTML redirect as a fallback.
@@ -110,8 +110,30 @@ verify the intended account with `mise exec -- npx wrangler whoami`, then run
 `mise exec -- npm run deploy` **after building**. This publishes to the configured
 Worker and is not a dry run. Workers Builds handles authentication for Git builds.
 
-Worker logs and sampled traces are enabled in the configuration for any future
-Worker code; this assets-only site does not run a custom request handler.
+Worker logs and sampled traces are enabled.
+
+### Live GitHub line
+
+`worker/index.ts` answers `/api/activity` with the latest merged public pull request,
+shown under the journal on the home page. It asks GitHub at most about every five
+minutes in each Cloudflare location, and keeps the last good answer if GitHub fails.
+Without an answer the page shows a plain link, which is also what `npm run dev` shows.
+Use `npm run preview:cloudflare` to see the live line locally.
+
+It works without a token, but GitHub then allows few requests and counts them by IP
+address, which Workers share. To raise the limit, create a
+[fine-grained token](https://github.com/settings/personal-access-tokens/new) with
+"Public repositories" access and no other permissions, then store it as a secret:
+
+```sh
+mise exec -- npx wrangler secret put GITHUB_TOKEN
+```
+
+Branch previews don't get production secrets. The cache doesn't work on their
+`workers.dev` addresses either, so a preview asks GitHub on every visit.
+
+Leave the `cache` setting in `wrangler.jsonc` off. With it on, Cloudflare bills every
+static file as a Worker request.
 
 ### Cloudflare Workers Builds
 

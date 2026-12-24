@@ -6,6 +6,7 @@ import Footer from "@components/Footer.astro";
 import UpmaruMap from "@components/UpmaruMap.astro";
 import RepoTimeline from "@components/RepoTimeline.astro";
 import JournalEntry from "@components/JournalEntry.astro";
+import LatestPull from "@components/LatestPull.astro";
 import getSortedPosts from "@utils/getSortedPosts";
 import { getJournal } from "@utils/journal";
 import { CAREER } from "../data/career";
@@ -43,6 +44,7 @@ const postDate = (date: Date) =>
         <JournalEntry entry={latest} byline="Zack’s journal">
           <a href="/journal/" class="text-link more">Earlier weeks</a>
         </JournalEntry>
+        <LatestPull />
       </div>
     </section>
 
@@ -216,6 +218,10 @@ const postDate = (date: Date) =>
   }
   .journal .wrap {
     padding-block: clamp(28px, 3.4vw, 48px);
+  }
+  .journal .wrap {
+    display: grid;
+    gap: clamp(20px, 2.4vw, 32px);
   }
   .journal .more {
     margin-top: 10px;
