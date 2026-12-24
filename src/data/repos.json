@@ -961,8 +961,8 @@
   },
   {
     "name": "zacksiri-dev",
-    "owner": "artellectual",
-    "url": "https://github.com/artellectual/zacksiri-dev",
+    "owner": "zacksiri",
+    "url": "https://github.com/zacksiri/zacksiri-dev",
     "description": "https://zacksiri.dev",
     "language": "Astro",
     "group": "web",
