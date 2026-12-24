@@ -48,11 +48,14 @@ remark plugins. Tailwind runs through `@tailwindcss/vite`, with its theme in
 Astro's `compressHTML: true` and Prettier's `astroCompressHTML: "html"` must match.
 Otherwise formatting a file adds spaces around links.
 
-Two packages are held below their latest version. Recheck them when updating:
+Three packages are held below their latest version. Recheck them when updating:
 
 - `typescript` stays on 6.0. `@astrojs/check` and `@typescript-eslint/parser` don't
   support version 7 yet.
 - `oxc-transform-react` stays below 0.157, the limit set by `@astrojs/react`.
+- `@swc/core`, used by `jampack`, is pinned to 1.16.2 through `overrides`. Later
+  versions unpack themselves into a cache folder and reject the folder permissions
+  on Cloudflare's build machines, which fails the build.
 
 After updating dependencies, validate with:
 
