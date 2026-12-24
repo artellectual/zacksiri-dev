@@ -1,0 +1,125 @@
+---
+// The same eight bricks twice. "mine" is what a dedicated engineer looked after.
+type Job = { name: string; mine?: boolean; now?: string };
+const ROWS: Job[][] = [
+  [{ name: "Talk to users" }, { name: "Decide what to build" }],
+  [{ name: "Design it" }, { name: "Support customers" }],
+  [{ name: "Test it", mine: true }, { name: "Run it in production" }],
+  [
+    { name: "Write the code", mine: true, now: "Direct the agents" },
+    { name: "Review the code", mine: true, now: "Review their work" },
+  ],
+];
+const WALLS = [
+  { title: "Then", now: false },
+  { title: "Now", now: true },
+];
+---
+
+<figure class="jobs not-prose">
+  <div class="walls">
+    {WALLS.map(({ title, now }) => <div>
+      <p class="title">{title}</p>
+      <ul>
+        {ROWS.map((row, i) =>
+          row.map((job, k) => <li
+            class:list={[
+              (i + k) % 2 ? "long" : "short",
+              job.mine ? "mine" : now ? "new" : "theirs",
+            ]}
+          >
+            {now ? (job.now ?? job.name) : job.name}
+            <span class="sr-only">
+              {job.mine
+                ? "(my job)"
+                : now
+                  ? "(now my job too)"
+                  : "(somebody else’s job)"}
+            </span>
+          </li>)
+        )}
+      </ul>
+    </div>)}
+  </div>
+  <figcaption>
+    The job of a dedicated software engineer. Blue was always mine, dashed was
+    somebody else’s, and pink is mine now too.
+  </figcaption>
+</figure>
+
+<style>
+  .jobs {
+    --wide: min(920px, 100vw - 32px);
+    width: var(--wide);
+    margin: 40px 0 40px calc(50% - var(--wide) / 2);
+  }
+  .walls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 28px 40px;
+  }
+  .title {
+    margin-bottom: 14px;
+    color: rgb(var(--color-text-base));
+    font-size: 20px;
+    font-weight: 600;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(18, 1fr);
+    gap: 11px 3px;
+  }
+  li {
+    --fill: #2f62e8;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 4px 6px;
+    border: 1.5px solid var(--fill);
+    border-radius: 3px;
+    background: var(--fill);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .short {
+    grid-column: span 8;
+  }
+  .long {
+    grid-column: span 10;
+  }
+  /* The studs along the top of a brick. */
+  li::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 8px;
+    right: 8px;
+    height: 7px;
+    background: repeating-linear-gradient(
+      to right,
+      var(--fill) 0 18px,
+      transparent 18px 30px
+    );
+  }
+  .new {
+    --fill: #b02cc2;
+  }
+  .theirs {
+    border: 1.5px dashed rgb(var(--color-muted));
+    background: none;
+    color: rgb(var(--color-text-base));
+  }
+  .theirs::before {
+    content: none;
+  }
+  figcaption {
+    margin-top: 18px;
+    color: rgb(var(--color-muted));
+    font-size: 15px;
+  }
+</style>
