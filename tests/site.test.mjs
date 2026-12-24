@@ -179,3 +179,22 @@ test("the site has its own icon in every format browsers ask for", async () => {
   const touch = await readFile(new URL("apple-touch-icon.png", dist));
   assert.equal(touch.readUInt32BE(16), 180);
 });
+
+test("every part of the payments story is in both drawings", async () => {
+  const home = await read("index.html");
+  const bank = home.slice(
+    home.indexOf('aria-labelledby="bank-title"'),
+    home.indexOf('aria-labelledby="now-title"')
+  );
+  const drawings = bank
+    .match(/<svg[\s\S]*?<\/svg>/g)
+    .filter(svg => /role="?img/.test(svg));
+  assert.equal(drawings.length, 2);
+  for (const part of ["payments", "compliance", "ledger", "integrations"]) {
+    assert.match(bank, new RegExp(`<li[^>]*data-part="?${part}`));
+    for (const drawing of drawings)
+      assert.ok(drawing.includes(part), `Not drawn: ${part}`);
+  }
+  assert.match(bank, /financial institution/);
+  assert.doesNotMatch(bank, /DeeMoney/i);
+});
