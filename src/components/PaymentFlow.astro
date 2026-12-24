@@ -189,7 +189,12 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
           ))}
         </g>
         <g class="part" data-part="ledger">
-          <rect class="sheet" {...ledger} rx="8" />
+          <linearGradient id={`${name}-era`}>
+            <stop offset=".1" stop-color="#4e84ff" />
+            <stop offset=".5" stop-color="#a76ae0" />
+            <stop offset=".9" stop-color="#ef6fff" />
+          </linearGradient>
+          <rect class="sheet" {...ledger} rx="8" stroke={`url(#${name}-era)`} />
           <path
             class="account"
             d={`M${ledger.x + 14} ${head}H${ledger.x + ledger.width - 14}M${middle} ${head}V${ledger.y + ledger.height - 12}`}
@@ -233,8 +238,10 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
 <style>
   .flow {
     position: relative;
-    --inbound: #a9d4ff;
-    --outbound: #ffc4f6;
+    --inbound: #4e84ff;
+    --violet: #a76ae0;
+    --outbound: #ef6fff;
+    --ink: #161115;
     margin-top: clamp(28px, 4vw, 56px);
   }
   svg {
@@ -252,7 +259,7 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
     max-width: none;
     height: 54%;
     transform: translateX(-50%);
-    stroke: #8069cc;
+    stroke: var(--violet);
   }
   .tall {
     display: none;
@@ -268,12 +275,13 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
   }
   .globe,
   .country {
-    fill: #3b2772;
-    stroke: #9b82e0;
+    fill: rgb(167 106 224 / 0.13);
+    stroke: var(--violet);
     stroke-width: 1.5;
   }
   .grid {
-    stroke: #604a9f;
+    stroke: var(--violet);
+    opacity: 0.4;
     stroke-width: 1;
   }
   .inbound {
@@ -285,7 +293,7 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
   .lane {
     stroke: var(--color);
     stroke-width: 1.5;
-    opacity: 0.55;
+    opacity: 0.6;
   }
   .money {
     stroke: var(--color);
@@ -297,8 +305,8 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
     fill: var(--color);
   }
   .gate {
-    fill: #1b1038;
-    stroke: #e4dbfa;
+    fill: var(--ink);
+    stroke: var(--violet);
     stroke-width: 2;
   }
   .tick {
@@ -306,29 +314,27 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
     stroke-width: 2;
   }
   .plug {
-    stroke: #fff;
+    stroke: var(--violet);
     stroke-width: 2;
   }
   .customer {
-    fill: #fff;
+    fill: var(--violet);
   }
   .screen {
-    stroke: #2b1b55;
+    stroke: var(--ink);
     stroke-width: 2;
   }
   .sheet {
-    fill: #f3effc;
+    fill: var(--ink);
+    stroke-width: 3;
   }
   .account {
-    stroke: #161115;
-    stroke-width: 2.5;
+    stroke: #fff;
+    stroke-width: 2;
   }
   .entry {
-    stroke: #2f62e8;
+    stroke: var(--color);
     stroke-linecap: butt;
-  }
-  .entry.outbound {
-    stroke: #c22fd3;
   }
   text {
     fill: #fff;
@@ -359,7 +365,7 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
   }
   button:hover {
     background: #fff;
-    color: #2b1b55;
+    color: var(--ink);
   }
   button:focus-visible {
     outline: 2px dashed #fff;

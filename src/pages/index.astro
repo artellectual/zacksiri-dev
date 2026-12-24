@@ -261,7 +261,13 @@ const postDate = (date: Date) =>
   }
 
   .bank {
-    background: #2b1b55;
+    /* The blue, violet and pink of the timeline, taken down close to black. */
+    background: linear-gradient(
+      var(--across, to right),
+      #121a36 15%,
+      #21173a 62%,
+      #2f1636
+    );
     /* Keeps the dotted floor behind the text and inside the section. */
     isolation: isolate;
     overflow: hidden;
@@ -320,7 +326,13 @@ const postDate = (date: Date) =>
     flex-direction: column-reverse;
     justify-content: flex-end;
     padding-top: 14px;
-    border-top: 2px solid #8d78c9;
+    border-top: 2px solid #4e84ff;
+  }
+  .bank dl div:nth-child(2) {
+    border-color: #a76ae0;
+  }
+  .bank dl div:nth-child(3) {
+    border-color: #ef6fff;
   }
   .bank dd {
     @apply font-display;
@@ -532,6 +544,9 @@ const postDate = (date: Date) =>
     }
   }
   @media (max-width: 860px) {
+    .bank {
+      --across: to bottom;
+    }
     .now-intro,
     .intro,
     .bank .bank-intro,
