@@ -421,9 +421,10 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
 </style>
 
 <script>
-  const flow = document.querySelector<HTMLElement>("[data-flow]");
-  const button = flow?.querySelector("button");
-  if (flow && button) {
+  function setup() {
+    const flow = document.querySelector<HTMLElement>("[data-flow]");
+    const button = flow?.querySelector("button");
+    if (!flow || !button) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const allow = () => {
       button.hidden = still.matches;
@@ -446,4 +447,7 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
       update();
     });
   }
+
+  // Runs again each time a link leads back to the home page.
+  document.addEventListener("astro:page-load", setup);
 </script>

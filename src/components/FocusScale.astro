@@ -1,0 +1,53 @@
+---
+import { CITY_BRICKS, STARTED } from "@utils/bricks";
+
+const bricks = CITY_BRICKS.toLocaleString("en");
+---
+
+<figure class="focus not-prose">
+  <div>
+    <p class="title">Focused</p>
+    <p>{bricks} bricks. One vision, finished.</p>
+    <canvas
+      data-focus="one"
+      role="img"
+      aria-label="A complete skyline in one run of colour from blue to pink, with the small house among the towers."
+    ></canvas>
+  </div>
+  <div>
+    <p class="title">Distracted</p>
+    <p>{bricks} bricks. {STARTED} things started, none finished.</p>
+    <canvas
+      data-focus="many"
+      role="img"
+      aria-label="A crowd of unrelated stumps in clashing colours. The dashed outline of the skyline shows behind them, and none of them match it."
+    ></canvas>
+  </div>
+</figure>
+
+<style>
+  .focus {
+    --wide: min(1080px, 100vw - 32px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 32px clamp(24px, 4vw, 48px);
+    width: var(--wide);
+    margin: 40px 0 40px calc(50% - var(--wide) / 2);
+    padding: clamp(16px, 2.4vw, 28px);
+    border-radius: 12px;
+    background: linear-gradient(to right, #121a36 15%, #21173a 62%, #2f1636);
+    color: #fff;
+  }
+  .title {
+    font-size: 20px;
+    font-weight: 600;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 300px;
+    margin-top: 16px;
+  }
+</style>
+
+<script src="../scripts/focus-scale.ts"></script>

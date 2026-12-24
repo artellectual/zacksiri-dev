@@ -1,0 +1,121 @@
+---
+import { CITY_BRICKS, HOUSE_BRICKS } from "@utils/bricks";
+---
+
+<figure class="scale not-prose" data-bricks>
+  <div class="bar">
+    <div class="views" role="group" aria-label="How the bricks are placed">
+      <button type="button" data-view="hand" aria-pressed="true">
+        By hand
+      </button>
+      <button type="button" data-view="vision" aria-pressed="false">
+        The vision
+      </button>
+      <button type="button" data-view="agents" aria-pressed="false">
+        With agents
+      </button>
+    </div>
+    <p class="count">
+      <strong data-count>{HOUSE_BRICKS.toLocaleString("en")}</strong> bricks
+      <span data-note>one house, one brick at a time</span>
+    </p>
+  </div>
+  <div class="stage" role="img" data-stage>
+    <canvas data-scene></canvas>
+    <canvas data-overlay></canvas>
+  </div>
+  <div class="foot">
+    <figcaption>
+      Drawn to scale. The house is {HOUSE_BRICKS} bricks, the whole vision is
+      {CITY_BRICKS.toLocaleString("en")}, and each one is really there. The
+      frame is where I’m looking, and a tick means that part is built and
+      checked.
+    </figcaption>
+    <button type="button" class="pause" data-pause hidden>Pause</button>
+  </div>
+</figure>
+
+<style>
+  .scale {
+    --wide: min(1080px, 100vw - 32px);
+    width: var(--wide);
+    margin: 40px 0 40px calc(50% - var(--wide) / 2);
+    padding: clamp(16px, 2.4vw, 28px);
+    border-radius: 12px;
+    background: linear-gradient(to right, #121a36 15%, #21173a 62%, #2f1636);
+    color: #fff;
+  }
+  .bar,
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+  .views {
+    display: flex;
+    gap: 8px;
+  }
+  button {
+    padding: 6px 14px;
+    border: 1.5px solid #fff;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  button[hidden] {
+    display: none;
+  }
+  button:hover,
+  button[aria-pressed="true"] {
+    background: #fff;
+    color: #161115;
+  }
+  button:focus-visible {
+    outline: 2px dashed #fff;
+    outline-offset: 3px;
+  }
+  .count {
+    font-variant-numeric: tabular-nums;
+  }
+  .count strong {
+    font-size: 24px;
+  }
+  .count span::before {
+    content: "· ";
+  }
+  .stage {
+    position: relative;
+    height: clamp(420px, 50vw, 540px);
+    margin-block: 16px;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  figcaption {
+    flex: 1 1 300px;
+    max-width: 62ch;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  @media (max-width: 560px) {
+    .views {
+      gap: 6px;
+    }
+    .views button {
+      padding: 6px 9px;
+      font-size: 15px;
+    }
+    .count span {
+      display: block;
+    }
+    .count span::before {
+      content: none;
+    }
+  }
+</style>
+
+<script src="../scripts/brick-scale.ts"></script>
