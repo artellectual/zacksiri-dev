@@ -88,3 +88,32 @@ test("Tailwind directives are compiled and code highlighting is retained", async
     /astro-code/
   );
 });
+
+test("the timeline and the work page both list every repository", async () => {
+  const repos = JSON.parse(
+    await readFile(new URL("../src/data/repos.json", import.meta.url), "utf8")
+  );
+  const home = await read("index.html");
+  const work = await read("work/index.html");
+  for (const { url } of repos) {
+    assert.ok(home.includes(`href="${url}"`), `Missing from timeline: ${url}`);
+    assert.ok(work.includes(`href="${url}"`), `Missing from /work/: ${url}`);
+  }
+});
+
+test("contact details from the resume are never published", async () => {
+  const files = await readdir(dist, { recursive: true });
+  assert.ok(!files.some(file => file.endsWith(".pdf")));
+  for (const file of files.filter(file => file.endsWith(".html"))) {
+    const html = await read(file.split(path.sep).join("/"));
+    assert.doesNotMatch(html, /@gmail\.com|tel:/i, file);
+  }
+});
+
+test("every product on the home page has a part in the drawing", async () => {
+  const html = await read("index.html");
+  for (const name of ["macus", "exos", "memovee", "tama", "opsmaru"]) {
+    assert.match(html, new RegExp(`<li[^>]*data-part="${name}"`), name);
+    assert.match(html, new RegExp(`<g[^>]*data-part="[^"]*${name}`), name);
+  }
+});

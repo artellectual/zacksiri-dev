@@ -10,26 +10,27 @@ export interface Props {
 
 export default function Card({ href, frontmatter, secHeading = true }: Props) {
   const { title, pubDatetime, modDatetime, description } = frontmatter;
-
-  const headerProps = {
-    style: { viewTransitionName: slugifyStr(title) },
-    className: "text-lg font-medium decoration-dashed hover:underline",
-  };
+  const Heading = secHeading ? "h2" : "h3";
 
   return (
-    <li className="my-6">
+    <li className="border-t border-skin-line py-6">
       <a
         href={href}
-        className="inline-block text-lg font-medium text-skin-accent decoration-dashed underline-offset-4 focus-visible:no-underline focus-visible:underline-offset-0"
+        className="inline-block underline-offset-4 hover:text-skin-accent hover:underline"
       >
-        {secHeading ? (
-          <h2 {...headerProps}>{title}</h2>
-        ) : (
-          <h3 {...headerProps}>{title}</h3>
-        )}
+        <Heading
+          style={{ viewTransitionName: slugifyStr(title) }}
+          className="text-2xl font-semibold leading-tight"
+        >
+          {title}
+        </Heading>
       </a>
-      <Datetime pubDatetime={pubDatetime} modDatetime={modDatetime} />
-      <p>{description}</p>
+      <Datetime
+        pubDatetime={pubDatetime}
+        modDatetime={modDatetime}
+        className="mb-2 mt-1"
+      />
+      <p className="line-clamp-3">{description}</p>
     </li>
   );
 }

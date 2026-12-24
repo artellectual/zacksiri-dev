@@ -1,0 +1,263 @@
+---
+import { CAREER } from "../data/career";
+import {
+  END_YEAR,
+  FIRST_YEAR,
+  GROUPS,
+  REPOS,
+  pack,
+  place,
+  shade,
+  years,
+} from "../data/timeline";
+
+const groups = GROUPS.map(group => ({
+  ...group,
+  ...pack(REPOS.filter(repo => repo.group === group.id)),
+}));
+const ticks = Array.from(
+  { length: END_YEAR - FIRST_YEAR },
+  (_, i) => FIRST_YEAR + i
+);
+const jobRows = Math.max(...CAREER.map(job => job.row)) + 1;
+---
+
+<figure class="timeline" id="repo-timeline">
+  <div class="axis lane" aria-hidden="true">
+    <span></span>
+    <div class="ticks">
+      {ticks.map(year => <span>{year}</span>)}
+    </div>
+  </div>
+
+  {/* The same repositories are listed as text on /work/, linked below. */}
+  <div class="bars" aria-hidden="true">
+    {
+      groups.map(({ label, bars, rows }) => (
+        <div class="lane">
+          <span class="name">{label}</span>
+          <div class="track" style={`--rows:${rows}`}>
+            {bars.map(({ item, left, width, row }) => (
+              <a
+                href={item.url}
+                tabindex="-1"
+                class="bar era"
+                style={`left:min(${left.toFixed(2)}%, 100% - 7px);width:${width.toFixed(2)}%;--row:${row};${shade(left, width)}`}
+                data-name={item.name}
+                data-years={years(item.start, item.end)}
+                data-note={item.description}
+                data-archived={item.archived ? "" : undefined}
+              />
+            ))}
+          </div>
+        </div>
+      ))
+    }
+    <div class="lane jobs">
+      <span class="name">Day job</span>
+      <div class="track" style={`--rows:${jobRows}`}>
+        {
+          CAREER.map(job => {
+            const { left, width } = place(job.start, job.end);
+            return (
+              <span
+                class:list={["job", job.label]}
+                style={`left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;--row:${job.row}`}
+              >
+                <span>{job.company}</span>
+              </span>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+
+  <figcaption>
+    <span>
+      Each bar is a public repository I’ve committed to, from its creation to
+      its latest push.
+    </span>
+    <a href="/work/">Browse all {REPOS.length} repositories</a>
+  </figcaption>
+
+  <div class="tip" hidden>
+    <strong></strong>
+    <span class="tip-years"></span>
+    <p></p>
+    <a href="/work/">Open on GitHub</a>
+  </div>
+</figure>
+
+<style>
+  .timeline {
+    position: relative;
+    margin: 0;
+    --name-w: 150px;
+    --pitch: 8px;
+  }
+  .lane {
+    display: grid;
+    grid-template-columns: var(--name-w) minmax(0, 1fr);
+    align-items: center;
+  }
+  .name {
+    font-size: 14px;
+    line-height: 1.25;
+    padding-right: 16px;
+  }
+  .ticks {
+    display: flex;
+    font-size: 13px;
+    color: rgb(var(--color-muted));
+    font-variant-numeric: tabular-nums;
+  }
+  .ticks span {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 4px;
+  }
+  .track {
+    position: relative;
+    height: calc(var(--rows) * var(--pitch) + 14px);
+    border-top: 1px solid rgb(var(--color-border));
+    background: repeating-linear-gradient(
+      to right,
+      rgb(var(--color-border)) 0 1px,
+      transparent 1px calc(100% / 17)
+    );
+  }
+  .bar {
+    position: absolute;
+    top: calc(var(--row) * var(--pitch) + 7px);
+    height: 6px;
+    min-width: 7px;
+    border-radius: 2px;
+  }
+  /* A larger target than the bar itself. */
+  .bar::after {
+    content: "";
+    position: absolute;
+    inset: -1px -2px;
+  }
+  .timeline.active .bar {
+    opacity: 0.35;
+  }
+  .timeline.active .bar.on {
+    opacity: 1;
+    outline: 2px solid rgb(var(--color-text-base));
+    outline-offset: 1px;
+    z-index: 1;
+  }
+  .jobs {
+    --pitch: 24px;
+  }
+  .job {
+    position: absolute;
+    top: calc(var(--row) * var(--pitch) + 7px);
+    height: 21px;
+    border-radius: 2px;
+    background: rgb(var(--color-text-base));
+    color: rgb(var(--color-fill));
+    font-size: 13px;
+    line-height: 21px;
+    white-space: nowrap;
+  }
+  .job.inside span {
+    padding-left: 7px;
+  }
+  .job.after span {
+    position: absolute;
+    left: calc(100% + 6px);
+    color: rgb(var(--color-text-base));
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 32px;
+    margin-top: 14px;
+    font-size: 15px;
+    color: rgb(var(--color-muted));
+  }
+  figcaption a {
+    color: rgb(var(--color-accent));
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .tip {
+    position: absolute;
+    z-index: 5;
+    width: 270px;
+    padding: 12px 14px;
+    border-radius: 4px;
+    background: rgb(var(--color-text-base));
+    color: rgb(var(--color-fill));
+    font-size: 14px;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+  .tip[hidden],
+  .tip p:empty {
+    display: none;
+  }
+  .tip strong {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .tip-years {
+    display: block;
+    opacity: 0.75;
+  }
+  .tip p {
+    margin: 6px 0 0;
+  }
+  .tip a {
+    display: none;
+    margin-top: 6px;
+    padding-block: 6px;
+    text-decoration: underline;
+  }
+  .tip.touch {
+    pointer-events: auto;
+  }
+  .tip.touch a {
+    display: inline-block;
+  }
+
+  @media (max-width: 760px) {
+    .timeline {
+      --pitch: 7px;
+    }
+    .lane {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .name {
+      padding: 6px 0 3px;
+      font-size: 13px;
+    }
+    .bar {
+      height: 5px;
+      min-width: 5px;
+    }
+    .ticks span:not(:nth-child(5n + 1)) {
+      visibility: hidden;
+    }
+    .ticks span {
+      overflow: visible;
+      white-space: nowrap;
+    }
+    .jobs {
+      --pitch: 14px;
+    }
+    .job {
+      height: 11px;
+    }
+    .job span {
+      display: none;
+    }
+  }
+</style>
+
+<script src="../scripts/repo-timeline.ts"></script>
