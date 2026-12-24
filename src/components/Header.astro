@@ -10,7 +10,7 @@ const { activeNav } = Astro.props;
 const links = [
   { id: "work", label: "Work", href: "/work/" },
   { id: "journal", label: "Journal", href: "/journal/" },
-  { id: "posts", label: "Writing", href: "/posts/" },
+  { id: "posts", label: "Thoughts", href: "/posts/" },
   { id: "about", label: "About", href: "/about/" },
 ];
 ---
@@ -120,7 +120,7 @@ const links = [
   .icon[aria-current] svg {
     fill: rgb(var(--color-accent));
   }
-  @media (max-width: 460px) {
+  @media (max-width: 510px) {
     /* No room for five links. The home page opens with the journal. */
     nav .journal {
       display: none;
@@ -142,13 +142,13 @@ const links = [
       min-width: 34px;
     }
   }
-  @media (max-width: 350px) {
+  @media (max-width: 370px) {
     .logo {
       font-size: 16px;
     }
     nav a,
     button {
-      padding-inline: 4px;
+      padding-inline: 3px;
       font-size: 14px;
     }
     .icon {
