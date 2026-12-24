@@ -198,3 +198,20 @@ test("every part of the payments story is in both drawings", async () => {
   assert.match(bank, /financial institution/);
   assert.doesNotMatch(bank, /DeeMoney/i);
 });
+
+test("every page loads Watchdog once and no other tracker", async () => {
+  const files = await readdir(dist, { recursive: true });
+  const pages = files.filter(file => file.endsWith(".html"));
+  assert.ok(pages.length > 0);
+  for (const page of pages) {
+    const html = await read(page);
+    // An old address that only forwards to the new one.
+    if (/http-equiv="?refresh/.test(html)) continue;
+    const external = [...html.matchAll(/<script[^>]*\ssrc="?https?:[^>]*>/g)];
+    assert.equal(external.length, 1, `Unexpected outside scripts on ${page}`);
+    assert.match(external[0][0], /src="?https:\/\/t\.watchdog\.io\/w\.js/);
+    assert.match(external[0][0], /data-site="?wd_785a2e34220744a084e2/);
+    assert.match(external[0][0], /\sdefer/);
+    assert.doesNotMatch(html, /plausible\.io/);
+  }
+});
