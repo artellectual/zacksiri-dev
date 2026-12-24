@@ -70,8 +70,7 @@ remaining advisories require framework/toolchain migrations; do not use
 
 ## Deployment
 
-This repository is configured for Cloudflare Workers Builds. No Alpine packaging
-pipeline or Caddy server is required.
+This repository is configured for Cloudflare Workers Builds.
 
 ### Cloudflare Workers
 

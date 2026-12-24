@@ -5,7 +5,6 @@
 !/src
 !/public
 !/tests
-!/.github
 !tsconfig.json
 !astro.config.ts
 !wrangler.jsonc
