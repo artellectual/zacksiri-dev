@@ -154,7 +154,7 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
                 data-reverse={
                   (direction === "inbound") === (half === 1) || undefined
                 }
-                style={`--start:${(lane * 47 + half * 31) % 120}`}
+                style={`--start:${(lane * 47 + half * 31) % 120}px`}
               />
             </>
           ))}
@@ -374,7 +374,7 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
 
   @media (prefers-reduced-motion: no-preference) {
     .flow[data-moving] .money {
-      animation: money 3.4s linear infinite;
+      animation: money 6s linear infinite;
     }
     .flow[data-moving] .money[data-reverse] {
       animation-direction: reverse;
@@ -387,9 +387,10 @@ const FLOOR = Array.from({ length: 34 }, (_, i) => {
       animation-play-state: paused;
     }
   }
+  /* These need units: browsers jump between plain numbers here. */
   @keyframes money {
     from {
-      stroke-dashoffset: calc(var(--start) + 120);
+      stroke-dashoffset: calc(var(--start) + 120px);
     }
     to {
       stroke-dashoffset: var(--start);
