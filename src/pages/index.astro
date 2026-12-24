@@ -8,6 +8,7 @@ import PaymentFlow from "@components/PaymentFlow.astro";
 import RepoTimeline from "@components/RepoTimeline.astro";
 import JournalEntry from "@components/JournalEntry.astro";
 import LatestPull from "@components/LatestPull.astro";
+import NewThought from "@components/NewThought.astro";
 import getSortedPosts from "@utils/getSortedPosts";
 import { getJournal } from "@utils/journal";
 import { CAREER } from "../data/career";
@@ -41,6 +42,7 @@ const postDate = (date: Date) =>
 <Layout title="Zack Siri, software engineer">
   <Header />
   <main id="main-content">
+    <NewThought />
     <section class="journal" aria-label="Latest from the journal">
       <div class="wrap">
         <JournalEntry entry={latest} byline="Zack’s journal">
