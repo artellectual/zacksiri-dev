@@ -21,6 +21,9 @@
     /* 2010 to now, after the Upmaru ring. The pink is deeper here than in the
        brand so it keeps 3:1 contrast on white. */
     --era: linear-gradient(to right, #4e84ff 15%, #8a5ad8 62%, #d64fe6);
+    /* The same colours, deep enough for white text on top. */
+    --era-deep: linear-gradient(to right, #2f62e8 15%, #7440cf 62%, #b02cc2);
+    --on-era: #fff;
   }
   html[data-theme="dark"] {
     color-scheme: dark;
@@ -32,6 +35,8 @@
     --color-card-muted: 60, 51, 57;
     --color-border: 58, 50, 55;
     --era: linear-gradient(to right, #4e84ff 15%, #a76ae0 62%, #ef6fff);
+    --era-deep: var(--era);
+    --on-era: #0c0a10;
   }
   #sun-svg,
   html[data-theme="dark"] #moon-svg {

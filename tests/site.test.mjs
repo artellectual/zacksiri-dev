@@ -101,6 +101,24 @@ test("the timeline and the work page both list every repository", async () => {
   }
 });
 
+test("every year on the timeline is a button and every bar can be zoomed", async () => {
+  const home = await read("index.html");
+  const repos = JSON.parse(
+    await readFile(new URL("../src/data/repos.json", import.meta.url), "utf8")
+  );
+  const years = [...home.matchAll(/data-year="?(\d{4})/g)].map(m => m[1]);
+  assert.deepEqual(
+    years,
+    Array.from({ length: 17 }, (_, i) => String(2010 + i))
+  );
+  const bars = home.match(/<a\b[^>]*\bbar era\b[^>]*>/g) ?? [];
+  assert.equal(bars.length, repos.length);
+  for (const bar of bars) {
+    assert.match(bar, /data-start="?\d{4}-\d{2}/);
+    assert.match(bar, /data-end="?\d{4}-\d{2}/);
+  }
+});
+
 test("contact details from the resume are never published", async () => {
   const files = await readdir(dist, { recursive: true });
   assert.ok(!files.some(file => file.endsWith(".pdf")));
