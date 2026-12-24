@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
+import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
@@ -16,7 +17,7 @@ export default defineConfig({
     "/posts/work-distribution-with-jump-consistent-hashing":
       "/posts/work-distribution-with-jump-consistent-hash",
   },
-  integrations: [react(), sitemap()],
+  integrations: [react(), mdx(), sitemap()],
   markdown: {
     // Keep the existing TOC/collapse plugins instead of changing Markdown engines.
     processor: unified({

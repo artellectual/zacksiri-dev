@@ -9,6 +9,7 @@ const publishedPosts = [
   "data-visualization-for-machine-learning-in-elixir",
   "how-i-build-with-llms",
   "i-built-a-home-server",
+  "i-used-to-place-every-brick",
   "learning-machine-learning-in-elixir",
   "llms-a-ghost-in-the-machine",
   "self-provisioning-ecto-based-application",
@@ -214,4 +215,19 @@ test("every page loads Watchdog once and no other tracker", async () => {
     assert.match(external[0][0], /\sdefer/);
     assert.doesNotMatch(html, /plausible\.io/);
   }
+});
+
+test("the brick drawing has as many bricks as the post says", async () => {
+  const { house, city, HOUSE_BRICKS, CITY_BRICKS } =
+    await import("../src/utils/bricks.ts");
+  assert.equal(house().length, HOUSE_BRICKS);
+  for (const aspect of [0.6, 0.8, 1.1, 1.5, 2.2]) {
+    const { builds } = city(aspect);
+    const total = builds.reduce((sum, { count }) => sum + count, HOUSE_BRICKS);
+    assert.equal(total, CITY_BRICKS, `at ${aspect}`);
+  }
+  const html = await read("posts/i-used-to-place-every-brick/index.html");
+  assert.match(html, /data-bricks/);
+  assert.match(html, /house is 300\s+bricks/);
+  assert.match(html, /100,000/);
 });

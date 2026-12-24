@@ -1,0 +1,59 @@
+---
+title: I Used to Place Every Brick
+pubDatetime: 2026-12-24T00:00:00Z
+description: Coding by hand was like building with a few hundred Lego bricks, one at a time. With coding agents I look after hundreds of thousands at once, and the job has changed with them.
+tags:
+  - ai
+  - agents
+  - software
+  - product
+author: Zack Siri
+featured: true
+---
+
+import BrickScale from "@components/BrickScale.astro";
+import JobWall from "@components/JobWall.astro";
+
+For most of my career, writing software felt like building with Lego. I'd pick up a brick, work out where it went, press it down and reach for the next one. A function, a test, a migration. What I was working on at any time might be a few hundred bricks, and I had placed every one of them.
+
+I don't work like that anymore. Coding agents place the bricks now, and they place far more of them than I ever could.
+
+<BrickScale />
+
+## Knowing every brick
+
+Placing bricks one by one was slow, but it gave me something I didn't notice at the time. I knew the whole build. When a wall was weak I usually knew which brick to look at, because I remembered putting it there.
+
+That knowledge came free with the work. At a hundred thousand bricks it doesn't. I didn't place most of them, and I can't inspect each one. So the question I ask has changed from "is this brick in the right place?" to "will this wall hold?"
+
+That moves my effort to different places. I spend it on the plan before anything is built, on the joints where two parts meet, and on tests that prove the wall holds when I'm not looking at it.
+
+## Many builds at once
+
+Between 30 November and 24 December I had 342 pull requests merged across 16 repositories. [My journal](/journal/) shows them week by week. Among them were a TLS library, a desktop app, a website, and a system that checks what an agent is allowed to do. By hand, I would have had to pick one.
+
+Typing speed isn't what limits me now. Attention is. While one agent is building, another is waiting for an answer, and a third has finished something I need to read. Every time I switch, I have to remember what that build is for, make a decision and move on. Starting one more is easy. Knowing which one needs me next is the hard part.
+
+Speed also makes a wrong turn more expensive. An agent will build the wrong thing just as quickly and neatly as the right one. A vague idea used to cost me an afternoon before I noticed the problem. Now it can come back as a finished tower.
+
+## The job got wider
+
+So the biggest change for me isn't in the code at all.
+
+When building was slow, it made sense to divide the work. Someone talked to the customers, someone decided what to build, someone designed it, and the software engineer built it. Building took all the time one person had, so it could be a whole job.
+
+<JobWall />
+
+Now that building takes less of my time, the question left over is what to build. The answer isn't in the codebase. It's with the people who use the product.
+
+I got an early look at this as a CTO, when I worked directly with customers to connect their systems to ours. You find out what your product is really like when you watch somebody else try to build on it. Back then that work sat beside the engineering. Today I think it's the centre of it.
+
+It has to go deeper than collecting feature requests, too. I want to know what someone was trying to do, where they got stuck, and what they did instead. Then I can put something in front of them quickly, hear what's wrong with it, and change it while the conversation is still fresh. Agents made the building part of that loop short. The listening part takes as long as it always did.
+
+## What I still need from the old way
+
+I can judge a wall from a distance because I spent more than 20 years up close. I know what a good brick looks like, and I've built enough walls that fell over to recognise the next one.
+
+I don't have a good answer yet for how somebody starting today learns that. I've taught programming for a long time, and I keep coming back to the same thought: place some bricks by hand first. You need to know how a wall is made before you can look after a city of them.
+
+I used to know every brick. Now I need to know who the building is for.
