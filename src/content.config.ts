@@ -21,4 +21,30 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = { blog };
+const DAY = 86_400_000;
+
+const journal = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/journal" }),
+  schema: z
+    .object({
+      title: z.string(),
+      // First and last day covered, in UTC like the dates on GitHub.
+      start: z.date(),
+      end: z.date(),
+      // Pull requests merged on each day from start to end, by repository.
+      merged: z.record(z.string(), z.array(z.number().int().nonnegative())),
+    })
+    .refine(
+      ({ start, end, merged }) => {
+        const days = (end.getTime() - start.getTime()) / DAY + 1;
+        return (
+          days >= 1 &&
+          days <= 7 &&
+          Object.values(merged).every(counts => counts.length === days)
+        );
+      },
+      { error: "merged needs one number for each day from start to end" }
+    ),
+});
+
+export const collections = { blog, journal };

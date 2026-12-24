@@ -1,0 +1,433 @@
+---
+import { CAREER } from "../data/career";
+import {
+  END_YEAR,
+  FIRST_YEAR,
+  GROUPS,
+  REPOS,
+  pack,
+  place,
+  shade,
+  years,
+} from "../data/timeline";
+
+const groups = GROUPS.map(group => ({
+  ...group,
+  ...pack(REPOS.filter(repo => repo.group === group.id)),
+}));
+const ticks = Array.from(
+  { length: END_YEAR - FIRST_YEAR },
+  (_, i) => FIRST_YEAR + i
+);
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const jobRows = Math.max(...CAREER.map(job => job.row)) + 1;
+---
+
+<figure class="timeline" id="repo-timeline">
+  <div class="axis lane">
+    <div class="back" hidden>
+      <button type="button" data-step="-1" aria-label="Previous year">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 5-7 7 7 7"></path>
+        </svg>
+      </button>
+      <button type="button" data-all>All years</button>
+      <button type="button" data-step="1" aria-label="Next year">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 5 7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="ticks" role="group" aria-label="Zoom in on a year">
+      {ticks.map(year => <button
+        type="button"
+        data-year={year}
+        aria-label={String(year)}
+        aria-pressed="false"
+      >
+        <span class="century">{String(year).slice(0, 2)}</span
+        >{String(year).slice(2)}
+      </button>)}
+    </div>
+  </div>
+  <div class="months lane" hidden>
+    <p role="status"></p>
+    <div class="ticks" aria-hidden="true">
+      {MONTHS.map(month => <span>{month}</span>)}
+    </div>
+  </div>
+
+  {/* In the full view the bars have no names, so they stay out of the way of
+      screen readers: /work/, linked below, lists the same repositories. */}
+  <div class="bars" aria-hidden="true">
+    {groups.map(({ label, bars, rows }) => <div class="lane">
+      <span class="name">{label}</span>
+      <div class="track" style={`--rows:${rows}`}>
+        {bars.map(({ item, left, width, row }) => <a
+          href={item.url}
+          tabindex="-1"
+          class="bar era"
+          style={`left:min(${left.toFixed(2)}%, 100% - 7px);width:${width.toFixed(2)}%;--row:${row};${shade(left, width)}`}
+          data-name={item.name}
+          data-years={years(item.start, item.end)}
+          data-note={item.description}
+          data-start={item.start}
+          data-end={item.end}
+          data-archived={item.archived ? "" : undefined}
+        >
+          <span>{item.name}</span>
+        </a>)}
+      </div>
+    </div>)}
+    <div class="lane jobs">
+      <span class="name">Day job</span>
+      <div class="track" style={`--rows:${jobRows}`}>
+        {CAREER.map(job => {
+          const { left, width } = place(job.start, job.end);
+          return <span
+            class:list={["job", job.label]}
+            data-start={job.start}
+            data-end={job.end}
+            style={`left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;--row:${job.row}`}
+          >
+            <span>{job.company}</span>
+          </span>;
+        })}
+      </div>
+    </div>
+  </div>
+
+  <figcaption>
+    <span>
+      Each bar is a public repository I’ve committed to, from its creation to
+      its latest push. Pick a year to see its projects.
+    </span>
+    <a href="/work/">Browse all {REPOS.length} repositories</a>
+  </figcaption>
+
+  <div class="tip" hidden>
+    <strong></strong>
+    <span class="tip-years"></span>
+    <p></p>
+    <a href="/work/">Open on GitHub</a>
+  </div>
+</figure>
+
+<style>
+  .timeline {
+    position: relative;
+    margin: 0;
+    --name-w: 150px;
+    --pitch: 8px;
+  }
+  .lane {
+    display: grid;
+    grid-template-columns: var(--name-w) minmax(0, 1fr);
+    align-items: center;
+  }
+  .name {
+    font-size: 14px;
+    line-height: 1.25;
+    padding-right: 16px;
+  }
+  .ticks {
+    grid-column: 2;
+    display: flex;
+    font-size: 13px;
+    color: rgb(var(--color-muted));
+    font-variant-numeric: tabular-nums;
+  }
+  .ticks > * {
+    flex: 1;
+    min-width: 0;
+    padding-block: 4px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .ticks button {
+    border-radius: 3px 3px 0 0;
+    cursor: zoom-in;
+  }
+  .ticks button:hover {
+    background: rgb(var(--color-card));
+    color: rgb(var(--color-accent));
+  }
+  .ticks button[aria-pressed="true"] {
+    /* Indent rather than padding, so the other years stay in place. The gap on
+       the right keeps the next year's label clear of the fill. */
+    text-indent: 5px;
+    background: linear-gradient(
+        rgb(var(--color-text-base)),
+        rgb(var(--color-text-base))
+      )
+      0 0 / calc(100% - 6px) 100% no-repeat;
+    color: rgb(var(--color-fill));
+    cursor: zoom-out;
+  }
+  .timeline button:focus-visible,
+  .bar:focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
+    z-index: 2;
+  }
+  .back {
+    display: flex;
+  }
+  .back[hidden],
+  .months[hidden] {
+    display: none;
+  }
+  .back button {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgb(var(--color-accent));
+    cursor: pointer;
+  }
+  .back [data-all] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .back [data-step] {
+    display: none;
+  }
+  .back svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .months {
+    padding-block: 10px 0;
+  }
+  .months p {
+    font-size: 14px;
+  }
+  .track {
+    position: relative;
+    height: calc(var(--rows) * var(--pitch) + 14px);
+    border-top: 1px solid rgb(var(--color-border));
+    /* Bars slide past the edges while a year zooms in. */
+    overflow-x: clip;
+    overflow-clip-margin: 4px;
+    background: repeating-linear-gradient(
+      to right,
+      rgb(var(--color-border)) 0 1px,
+      transparent 1px calc(100% / var(--columns, 17))
+    );
+  }
+  .bar {
+    position: absolute;
+    top: calc(var(--row) * var(--pitch) + 7px);
+    height: 6px;
+    min-width: 7px;
+    border-radius: 2px;
+  }
+  /* A larger target than the bar itself. */
+  .bar::after {
+    content: "";
+    position: absolute;
+    inset: -1px -2px;
+  }
+  .bar span {
+    display: none;
+  }
+  .timeline.active:not(.zoomed) .bar {
+    opacity: 0.35;
+  }
+  .timeline.active .bar.on {
+    opacity: 1;
+    outline: 2px solid rgb(var(--color-text-base));
+    outline-offset: 1px;
+    z-index: 1;
+  }
+  .timeline.zoomed {
+    --columns: 12;
+    --pitch: 25px;
+  }
+  .zoomed .lane.empty {
+    display: none;
+  }
+  .zoomed .bar {
+    height: 21px;
+    background-image: var(--era-deep);
+    font-size: 13px;
+    line-height: 21px;
+    white-space: nowrap;
+  }
+  .zoomed .bar:hover {
+    outline: 2px solid rgb(var(--color-text-base));
+    outline-offset: 1px;
+  }
+  .zoomed .off {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  /* A name goes inside its bar, or beside it when the bar is too short. */
+  .zoomed :is(.bar, .job) span {
+    display: block;
+    width: max-content;
+    max-width: var(--room);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-inline: 7px;
+  }
+  .zoomed .bar span {
+    color: var(--on-era);
+  }
+  .zoomed :is(.bar, .job):is(.after, .before) span {
+    position: absolute;
+    top: 0;
+    color: rgb(var(--color-text-base));
+  }
+  .zoomed :is(.bar, .job).after span {
+    left: 100%;
+  }
+  .zoomed :is(.bar, .job).before span {
+    right: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar,
+    .job {
+      transition:
+        left 0.45s cubic-bezier(0.3, 0, 0.1, 1),
+        width 0.45s cubic-bezier(0.3, 0, 0.1, 1),
+        top 0.45s cubic-bezier(0.3, 0, 0.1, 1),
+        opacity 0.25s;
+    }
+    .track {
+      transition: height 0.45s cubic-bezier(0.3, 0, 0.1, 1);
+    }
+  }
+
+  .jobs,
+  .zoomed .jobs {
+    --pitch: 24px;
+  }
+  .job {
+    position: absolute;
+    top: calc(var(--row) * var(--pitch) + 7px);
+    height: 21px;
+    border-radius: 2px;
+    background: rgb(var(--color-text-base));
+    color: rgb(var(--color-fill));
+    font-size: 13px;
+    line-height: 21px;
+    white-space: nowrap;
+  }
+  .job.inside span {
+    padding-left: 7px;
+  }
+  .job.after span {
+    position: absolute;
+    left: calc(100% + 6px);
+    color: rgb(var(--color-text-base));
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 32px;
+    margin-top: 14px;
+    font-size: 15px;
+    color: rgb(var(--color-muted));
+  }
+  figcaption a {
+    color: rgb(var(--color-accent));
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .tip {
+    position: absolute;
+    z-index: 5;
+    width: 270px;
+    padding: 12px 14px;
+    border-radius: 4px;
+    background: rgb(var(--color-text-base));
+    color: rgb(var(--color-fill));
+    font-size: 14px;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+  .tip[hidden],
+  .tip p:empty {
+    display: none;
+  }
+  .tip strong {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .tip-years {
+    display: block;
+    opacity: 0.75;
+  }
+  .tip p {
+    margin: 6px 0 0;
+  }
+  .tip a {
+    display: none;
+    margin-top: 6px;
+    padding-block: 6px;
+    text-decoration: underline;
+  }
+  .tip.touch {
+    pointer-events: auto;
+  }
+  .tip.touch a {
+    display: inline-block;
+  }
+
+  @media (max-width: 760px) {
+    .timeline {
+      --pitch: 7px;
+    }
+    .lane {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .name {
+      padding: 6px 0 3px;
+      font-size: 13px;
+    }
+    .bar {
+      height: 5px;
+      min-width: 5px;
+    }
+    .ticks {
+      grid-column: 1;
+      font-size: 12px;
+    }
+    .axis .ticks > * {
+      padding-block: 10px;
+    }
+    .ticks button[aria-pressed="true"] {
+      text-indent: 1px;
+      background-size: calc(100% - 3px) 100%;
+    }
+    .century {
+      display: none;
+    }
+    .back {
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .back button,
+    .back [data-step] {
+      display: block;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .timeline:not(.zoomed) .jobs {
+      --pitch: 14px;
+    }
+    .timeline:not(.zoomed) .job {
+      height: 11px;
+    }
+    .timeline:not(.zoomed) .job span {
+      display: none;
+    }
+  }
+</style>
+
+<script src="../scripts/repo-timeline.ts"></script>

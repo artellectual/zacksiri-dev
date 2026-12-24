@@ -1,6 +1,5 @@
 ---
-import Hr from "./Hr.astro";
-import Socials from "./Socials.astro";
+import { SOCIALS } from "@config";
 
 const currentYear = new Date().getFullYear();
 
@@ -9,37 +8,47 @@ export interface Props {
 }
 
 const { noMarginTop = false } = Astro.props;
+
+const names: Record<string, string> = { Twitter: "X", Github: "GitHub" };
 ---
 
-<footer class={`${noMarginTop ? "" : "mt-auto"}`}>
-  <Hr noPadding />
-  <div class="footer-wrapper">
-    <Socials centered />
-    <div class="copyright-wrapper">
-      <span>Copyright &#169; {currentYear}</span>
-      <span class="separator">&nbsp;|&nbsp;</span>
-      <span>All rights reserved.</span>
-    </div>
+<footer class:list={[{ "mt-auto": !noMarginTop }]}>
+  <div class="wrap">
+    <p>Zack Siri, Bangkok. {currentYear}</p>
+    <ul>
+      {SOCIALS.filter(social => social.active).map(social => <li>
+        <a href={social.href}>{names[social.name] ?? social.name}</a>
+      </li>)}
+      <li><a href="/rss.xml">RSS</a></li>
+    </ul>
   </div>
 </footer>
 
 <style>
   footer {
-    @apply w-full;
+    width: 100%;
+    border-top: 1px solid rgb(var(--color-border));
   }
-  .footer-wrapper {
-    @apply flex flex-col items-center justify-between py-6 sm:flex-row-reverse sm:py-4;
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 32px;
+    padding-block: 20px;
   }
-  .link-button {
-    @apply my-1 p-2 hover:rotate-6;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
   }
-  .link-button svg {
-    @apply scale-125;
+  a {
+    display: inline-block;
+    padding-block: 10px;
   }
-  .copyright-wrapper {
-    @apply my-2 flex flex-col items-center whitespace-nowrap sm:flex-row;
-  }
-  .separator {
-    @apply hidden sm:inline;
+  a:hover {
+    color: rgb(var(--color-accent));
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 </style>

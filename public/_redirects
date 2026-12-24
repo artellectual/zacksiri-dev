@@ -1,3 +1,8 @@
 # Preserve the old post URL with a permanent HTTP redirect on Cloudflare.
 /posts/work-distribution-with-jump-consistent-hashing /posts/work-distribution-with-jump-consistent-hash/ 301
 /posts/work-distribution-with-jump-consistent-hashing/ /posts/work-distribution-with-jump-consistent-hash/ 301
+# The post list now fits on one page.
+/posts/2 /posts/ 301
+/posts/2/ /posts/ 301
+/posts/3 /posts/ 301
+/posts/3/ /posts/ 301

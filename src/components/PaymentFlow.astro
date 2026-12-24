@@ -1,0 +1,449 @@
+---
+import { paymentScene } from "../utils/paymentScene";
+
+// One drawing runs left to right. The other runs top to bottom, for phones.
+const wide = {
+  name: "wide",
+  view: "0 0 1224 520",
+  scene: paymentScene({
+    axis: "x",
+    globe: { center: [190, 236], r: 188 },
+    country: { at: [968, 40], scale: 27 },
+    stops: [440, 498, 746, 804],
+    middle: 236,
+    spacing: 17,
+  }),
+  globe: { cx: 190, cy: 236, r: 188 },
+  ledger: { x: 498, y: 106, width: 248, height: 260 },
+  gates: [
+    { x: 427, y: 118, width: 26, height: 236 },
+    { x: 791, y: 118, width: 26, height: 236 },
+  ],
+  customers: [-2, -1, 0, 1, 2].map(i => ({
+    box: [622 + i * 46, 436] as const,
+    line: `M${622 + i * 46} 422V366`,
+  })),
+  labels: [
+    { part: "payments", text: "Abroad", x: 190, y: 26, anchor: "middle" },
+    { part: "payments", text: "Thailand", x: 1078, y: 26, anchor: "middle" },
+    { part: "compliance", text: "Compliance", x: 440, y: 94, anchor: "middle" },
+    { part: "compliance", text: "Compliance", x: 804, y: 94, anchor: "middle" },
+    { part: "ledger", text: "Ledger", x: 622, y: 82, anchor: "middle" },
+    {
+      part: "integrations",
+      text: "Customers’ systems",
+      x: 622,
+      y: 486,
+      anchor: "middle",
+    },
+  ],
+  keys: [
+    {
+      direction: "inbound",
+      text: "Inbound",
+      x: 372,
+      y: 48,
+      arrow: "M372 64h66m-9-7 9 7-9 7",
+    },
+    {
+      direction: "outbound",
+      text: "Outbound",
+      x: 806,
+      y: 424,
+      arrow: "M884 440h-76m9-7-9 7 9 7",
+    },
+  ],
+};
+const tall = {
+  name: "tall",
+  view: "0 0 360 800",
+  scene: paymentScene({
+    axis: "y",
+    globe: { center: [125, 122], r: 118 },
+    country: { at: [58, 562], scale: 15.4 },
+    stops: [286, 318, 470, 502],
+    middle: 125,
+    spacing: 15,
+  }),
+  globe: { cx: 125, cy: 122, r: 118 },
+  ledger: { x: 20, y: 318, width: 210, height: 152 },
+  gates: [
+    { x: 22, y: 274, width: 206, height: 24 },
+    { x: 22, y: 490, width: 206, height: 24 },
+  ],
+  customers: [-1, 0, 1].map(i => ({
+    box: [266, 402 + i * 32] as const,
+    line: `M254 ${402 + i * 32}H230`,
+  })),
+  labels: [
+    { part: "payments", text: "Abroad", x: 256, y: 128, anchor: "start" },
+    { part: "payments", text: "Thailand", x: 200, y: 690, anchor: "start" },
+    { part: "compliance", text: "Compliance", x: 240, y: 291, anchor: "start" },
+    { part: "compliance", text: "Compliance", x: 240, y: 507, anchor: "start" },
+    { part: "ledger", text: "Ledger", x: 240, y: 342, anchor: "start" },
+    { part: "integrations", text: "Customers’", x: 286, y: 399, anchor: "start" },
+    { part: "integrations", text: "systems", x: 286, y: 417, anchor: "start" },
+  ],
+  keys: [
+    { direction: "inbound", text: "Inbound", x: 256, y: 206, arrow: "M246 192v18m-5-6 5 6 5-6" },
+    { direction: "outbound", text: "Outbound", x: 256, y: 232, arrow: "M246 236v-18m-5 6 5-6 5 6" },
+  ],
+}; // prettier-ignore
+
+// Each payment is written on both sides of the account, for the same amount.
+const ENTRIES = [0.62, 0.9, 0.38, 0.74, 0.5, 0.96, 0.3, 0.68].map(
+  (amount, i) => ({ amount, direction: i % 3 === 1 ? "outbound" : "inbound" })
+);
+ENTRIES[3].direction = "outbound";
+ENTRIES[6].direction = "outbound";
+const n = (value: number) => +value.toFixed(1);
+
+// A dotted floor in perspective. Each row is one line of round dashes, smaller
+// and closer together the further away it is. It fades out before the captions.
+const FLOOR = Array.from({ length: 34 }, (_, i) => {
+  const near = 1 / (1 + i * 0.12);
+  const gap = 46 * near;
+  const reach = Math.ceil(1800 / gap) * gap;
+  return {
+    d: `M${n(1800 - reach)} ${n(300 * near)}H${n(1800 + reach)}`,
+    gap,
+    size: 0.8 + 2.6 * near,
+    opacity: Math.min(1, (near - 0.2) * 3, (1.06 - near) * 4),
+  };
+});
+---
+
+<div class="flow" data-flow>
+  <svg class="floor" viewBox="0 0 3600 300" aria-hidden="true">
+    {FLOOR.map(({ d, gap, size, opacity }) => (
+      <path
+        d={d}
+        stroke-width={size.toFixed(2)}
+        stroke-dasharray={`0 ${gap.toFixed(3)}`}
+        opacity={opacity.toFixed(2)}
+      />
+    ))}
+  </svg>
+  {[wide, tall].map(
+    ({ name, view, scene, globe, ledger, gates, customers, labels, keys }) => {
+      const middle = ledger.x + ledger.width / 2;
+      const head = ledger.y + ledger.height * 0.13;
+      const row = (ledger.height * 0.82) / ENTRIES.length;
+      const side = ledger.width / 2 - 22;
+      return <svg
+        class={name}
+        viewBox={view}
+        role="img"
+        aria-label="Payments move both ways between the rest of the world and Thailand. In each direction they pass a compliance check and are recorded in one ledger, on both sides of the account. Customers’ systems connect to the ledger."
+      >
+        <g class="part" data-part="payments">
+          <circle class="globe" {...globe} />
+          <path class="grid" d={scene.graticule} />
+          <path class="country" d={scene.outline} />
+        </g>
+        {scene.lanes.map(({ direction, paths, ends }, lane) => <g
+          class:list={["part", direction]}
+          data-part="payments"
+        >
+          {paths.map((d, half) => (
+            <>
+              <path class="lane" d={d} />
+              <path
+                class="money"
+                d={d}
+                data-reverse={
+                  (direction === "inbound") === (half === 1) || undefined
+                }
+                style={`--start:${(lane * 47 + half * 31) % 120}px`}
+              />
+            </>
+          ))}
+          {ends.map(([cx, cy]) => (
+            <circle class="end" cx={cx} cy={cy} r="4" />
+          ))}
+        </g>)}
+        <g class="part" data-part="compliance">
+          {gates.map(gate => (
+            <rect class="gate" {...gate} rx="6" />
+          ))}
+          {scene.lanes.flatMap(({ gates: crossings }) =>
+            crossings.map(([x, y]) => (
+              <path class="tick" d={`M${x - 4.5} ${y}l3.2 3.4 5.8-6.8`} />
+            ))
+          )}
+        </g>
+        <g class="part" data-part="integrations">
+          {customers.map(({ box: [x, y], line }) => (
+            <>
+              <path class="plug" d={line} />
+              <rect
+                class="customer"
+                x={x - 12}
+                y={y - 12}
+                width="24"
+                height="24"
+                rx="5"
+              />
+              <path class="screen" d={`M${x - 6} ${y - 4}h12m-12 7h8`} />
+            </>
+          ))}
+        </g>
+        <g class="part" data-part="ledger">
+          <linearGradient id={`${name}-era`}>
+            <stop offset=".1" stop-color="#4e84ff" />
+            <stop offset=".5" stop-color="#a76ae0" />
+            <stop offset=".9" stop-color="#ef6fff" />
+          </linearGradient>
+          <rect class="sheet" {...ledger} rx="8" stroke={`url(#${name}-era)`} />
+          <path
+            class="account"
+            d={`M${ledger.x + 14} ${head}H${ledger.x + ledger.width - 14}M${middle} ${head}V${ledger.y + ledger.height - 12}`}
+          />
+          {ENTRIES.map(({ amount, direction }, i) => {
+            const y = head + row * (i + 0.5);
+            return (
+              <path
+                class:list={["entry", direction]}
+                style={`--row:${i}`}
+                d={`M${middle - 8} ${n(y)}h${n(-side * amount)}M${middle + 8} ${n(y)}h${n(side * amount)}`}
+                stroke-width={n(row * 0.42)}
+              />
+            );
+          })}
+        </g>
+        {labels.map(({ part, text, x, y, anchor }) => <text
+          class="part"
+          data-part={part}
+          x={x}
+          y={y}
+          text-anchor={anchor}
+        >
+          {text}
+        </text>)}
+        {keys.map(({ direction, text, x, y, arrow }) => <g
+          class:list={["part key", direction]}
+          data-part="payments"
+        >
+          <text x={x} y={y}>
+            {text}
+          </text>
+          <path d={arrow} />
+        </g>)}
+      </svg>;
+    }
+  )}
+  <button type="button" hidden>Pause</button>
+</div>
+
+<style>
+  .flow {
+    position: relative;
+    --inbound: #4e84ff;
+    --violet: #a76ae0;
+    --outbound: #ef6fff;
+    --ink: #161115;
+    margin-top: clamp(28px, 4vw, 56px);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .floor {
+    position: absolute;
+    z-index: -1;
+    top: 46%;
+    left: 50%;
+    width: auto;
+    max-width: none;
+    height: 54%;
+    transform: translateX(-50%);
+    stroke: var(--violet);
+  }
+  .tall {
+    display: none;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+  path,
+  .gate,
+  .globe {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .globe,
+  .country {
+    fill: rgb(167 106 224 / 0.13);
+    stroke: var(--violet);
+    stroke-width: 1.5;
+  }
+  .grid {
+    stroke: var(--violet);
+    opacity: 0.4;
+    stroke-width: 1;
+  }
+  .inbound {
+    --color: var(--inbound);
+  }
+  .outbound {
+    --color: var(--outbound);
+  }
+  .lane {
+    stroke: var(--color);
+    stroke-width: 1.5;
+    opacity: 0.6;
+  }
+  .money {
+    stroke: var(--color);
+    stroke-width: 7;
+    stroke-dasharray: 0 120;
+    stroke-dashoffset: var(--start);
+  }
+  .end {
+    fill: var(--color);
+  }
+  .gate {
+    fill: var(--ink);
+    stroke: var(--violet);
+    stroke-width: 2;
+  }
+  .tick {
+    stroke: #fff;
+    stroke-width: 2;
+  }
+  .plug {
+    stroke: var(--violet);
+    stroke-width: 2;
+  }
+  .customer {
+    fill: var(--violet);
+  }
+  .screen {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .sheet {
+    fill: var(--ink);
+    stroke-width: 3;
+  }
+  .account {
+    stroke: #fff;
+    stroke-width: 2;
+  }
+  .entry {
+    stroke: var(--color);
+    stroke-linecap: butt;
+  }
+  text {
+    fill: #fff;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .key text {
+    fill: var(--color);
+  }
+  .key path {
+    stroke: var(--color);
+    stroke-width: 2;
+  }
+  .tall text {
+    font-size: 15px;
+  }
+  button {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 6px 14px;
+    border: 1.5px solid #fff;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  button[hidden] {
+    display: none;
+  }
+  button:hover {
+    background: #fff;
+    color: var(--ink);
+  }
+  button:focus-visible {
+    outline: 2px dashed #fff;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flow[data-moving] .money {
+      animation: money 6s linear infinite;
+    }
+    .flow[data-moving] .money[data-reverse] {
+      animation-direction: reverse;
+    }
+    .flow[data-moving] .entry {
+      animation: write 12s linear infinite;
+      animation-delay: calc(var(--row) * 1.1s - 12s);
+    }
+    .flow[data-paused] :is(.money, .entry) {
+      animation-play-state: paused;
+    }
+  }
+  /* These need units: browsers jump between plain numbers here. */
+  @keyframes money {
+    from {
+      stroke-dashoffset: calc(var(--start) + 120px);
+    }
+    to {
+      stroke-dashoffset: var(--start);
+    }
+  }
+  /* A payment lands, then fades back until its next turn. */
+  @keyframes write {
+    0% {
+      opacity: 0.35;
+    }
+    3%,
+    45% {
+      opacity: 1;
+    }
+    75%,
+    100% {
+      opacity: 0.35;
+    }
+  }
+  @media (max-width: 860px) {
+    .wide {
+      display: none;
+    }
+    .tall {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const flow = document.querySelector<HTMLElement>("[data-flow]");
+  const button = flow?.querySelector("button");
+  if (flow && button) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const allow = () => {
+      button.hidden = still.matches;
+    };
+    allow();
+    still.addEventListener("change", allow);
+
+    // It only moves while it can be seen, and stops for good when paused.
+    let stopped = false;
+    let seen = false;
+    const update = () => flow.toggleAttribute("data-paused", stopped || !seen);
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      if (seen) flow.dataset.moving = "";
+      update();
+    }).observe(flow);
+    button.addEventListener("click", () => {
+      stopped = !stopped;
+      button.textContent = stopped ? "Play" : "Pause";
+      update();
+    });
+  }
+</script>

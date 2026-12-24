@@ -5,11 +5,11 @@
 !/src
 !/public
 !/tests
-!/.github
 !tsconfig.json
 !astro.config.ts
 !wrangler.jsonc
 !package.json
 !.prettierrc
-!.eslintrc.js
+!eslint.config.mjs
+!tailwind.config.cjs
 !README.md

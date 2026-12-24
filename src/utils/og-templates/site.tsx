@@ -1,86 +1,80 @@
 import { SITE } from "@config";
+import { GROUPS, REPOS, pack } from "../../data/timeline";
+
+// Mirrors --era in the light theme of src/styles/base.css.
+const STOPS: [number, number[]][] = [
+  [15, [78, 132, 255]],
+  [62, [138, 90, 216]],
+  [100, [214, 79, 230]],
+];
+const colorAt = (percent: number) => {
+  const p = Math.min(Math.max(percent, STOPS[0][0]), 100);
+  const i = STOPS.findIndex(([at]) => p <= at) || 1;
+  const [[a, from], [b, to]] = [STOPS[i - 1], STOPS[i]];
+  const mixed = from.map((c, n) =>
+    Math.round(c + ((to[n] - c) * (p - a)) / (b - a))
+  );
+  return `rgb(${mixed.join(",")})`;
+};
+const WIDTH = 1080;
+const PITCH = 6;
 
 export default () => {
+  let offset = 0;
+  const bars = GROUPS.flatMap(({ id }) => {
+    const group = pack(REPOS.filter(repo => repo.group === id));
+    const top = offset;
+    offset += group.rows * PITCH + 8;
+    return group.bars.map(({ left, width, row }) => ({
+      left: Math.min((left / 100) * WIDTH, WIDTH - 6),
+      width: Math.max((width / 100) * WIDTH, 6),
+      top: top + row * PITCH,
+      background: `linear-gradient(to right, ${colorAt(left)}, ${colorAt(left + width)})`,
+    }));
+  });
+
   return (
     <div
       style={{
-        background: "#fefbfb",
+        background: "#fff",
+        color: "#161115",
         width: "100%",
+        boxSizing: "border-box",
         height: "100%",
         display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: 60,
       }}
     >
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ fontSize: 76, fontWeight: 600, lineHeight: 1.05 }}>
+          {SITE.author}
+        </div>
+        <div style={{ fontSize: 32, marginTop: 16, color: "#655b62" }}>
+          I solve product problems and see them through.
+        </div>
+      </div>
       <div
         style={{
-          position: "absolute",
-          top: "-1px",
-          right: "-1px",
-          border: "4px solid #000",
-          background: "#ecebeb",
-          opacity: "0.9",
-          borderRadius: "4px",
           display: "flex",
-          justifyContent: "center",
-          margin: "2.5rem",
-          width: "88%",
-          height: "80%",
-        }}
-      />
-
-      <div
-        style={{
-          border: "4px solid #000",
-          background: "#fefbfb",
-          borderRadius: "4px",
-          display: "flex",
-          justifyContent: "center",
-          margin: "2rem",
-          width: "88%",
-          height: "80%",
+          position: "relative",
+          width: WIDTH,
+          height: offset,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            margin: "20px",
-            width: "90%",
-            height: "90%",
-          }}
-        >
+        {bars.map(({ left, width, top, background }) => (
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              height: "90%",
-              maxHeight: "90%",
-              overflow: "hidden",
-              textAlign: "center",
+              position: "absolute",
+              left,
+              top,
+              width,
+              height: 4,
+              background,
             }}
-          >
-            <p style={{ fontSize: 72, fontWeight: "bold" }}>{SITE.title}</p>
-            <p style={{ fontSize: 28 }}>{SITE.desc}</p>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              width: "100%",
-              marginBottom: "8px",
-              fontSize: 28,
-            }}
-          >
-            <span style={{ overflow: "hidden", fontWeight: "bold" }}>
-              {new URL(SITE.website).hostname}
-            </span>
-          </div>
-        </div>
+          />
+        ))}
       </div>
     </div>
   );

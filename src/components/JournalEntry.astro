@@ -1,0 +1,192 @@
+---
+import { render } from "astro:content";
+import { daysOf, pullsUrl, weekOf, type Entry } from "@utils/journal";
+
+export interface Props {
+  entry: Entry;
+  /** Shown before the dates where the page doesn’t already say whose week it is. */
+  byline?: string;
+}
+
+const { entry, byline } = Astro.props;
+const { title, start, end, merged } = entry.data;
+const { Content } = await render(entry);
+
+const sum = (counts: number[]) => counts.reduce((a, b) => a + b, 0);
+const rows = Object.entries(merged)
+  .map(([repo, counts]) => ({
+    repo,
+    // Someone else’s project needs its owner’s name to make sense.
+    name: /^(upmaru|kritama|zacksiri)\//.test(repo) ? repo.split("/")[1] : repo,
+    counts,
+    total: sum(counts),
+  }))
+  .sort((a, b) => b.total - a.total);
+const total = sum(rows.map(row => row.total));
+const days = daysOf(start);
+const covered = rows[0]?.counts.length ?? 0;
+---
+
+<article class="entry" id={entry.id}>
+  <div class="text">
+    <p class="when">
+      {byline && <span>{byline}, </span>}
+      <time datetime={start.toISOString().slice(0, 10)}>
+        {weekOf(start, end)}
+      </time>
+    </p>
+    <h2>{title}</h2>
+    <div class="body"><Content /></div>
+    <slot />
+  </div>
+  <div class="week">
+    <p class="total">
+      <strong>{total}</strong>
+      {total === 1 ? "pull request" : "pull requests"} merged, one square each
+    </p>
+    <div class="row head" aria-hidden="true">
+      <span class="days">
+        {days.map(({ name, day }, i) => <span
+          class:list={{ later: i >= covered }}
+        >
+          {name} <b>{day}</b>
+        </span>)}
+      </span>
+    </div>
+    <ul>
+      {rows.map(row => <li class="row">
+        <a href={pullsUrl(row.repo, start, end)}>{row.name}</a>
+        <span class="days" aria-hidden="true">
+          {days.map((_, i) => <span>
+            {Array.from({ length: row.counts[i] ?? 0 }, () => (
+              <i
+                class="era"
+                style={`background-position:${((i / 6) * 100).toFixed(1)}% 0`}
+              />
+            ))}
+          </span>)}
+        </span>
+        <span class="count">{row.total}</span>
+      </li>)}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 28px clamp(32px, 5vw, 80px);
+    align-items: start;
+  }
+  .when,
+  .total {
+    color: rgb(var(--color-muted));
+    font-variant-numeric: tabular-nums;
+  }
+  h2 {
+    margin-block: 6px 14px;
+    font-size: clamp(28px, 3.2vw, 42px);
+    font-weight: 600;
+    line-height: 1.12;
+  }
+  .body {
+    max-width: 38em;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .body :global(p + p) {
+    margin-top: 12px;
+  }
+  .body :global(a) {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .body :global(a:hover) {
+    color: rgb(var(--color-accent));
+    text-decoration-thickness: 2px;
+  }
+  .body :global(code) {
+    font-size: 0.92em;
+  }
+  .total strong {
+    color: rgb(var(--color-text-base));
+  }
+
+  /* One square for each merged pull request, placed on the day it was merged. */
+  .row {
+    display: grid;
+    grid-template-columns: 10.5em minmax(0, 1fr) 2em;
+    gap: 0 12px;
+    align-items: center;
+    padding-block: 7px;
+    border-top: 1px solid rgb(var(--color-border));
+  }
+  .head {
+    border-top: 0;
+    color: rgb(var(--color-muted));
+  }
+  .head .days {
+    grid-column: 2;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .head b {
+    display: block;
+    font-weight: 400;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0 8px;
+  }
+  li .days > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 2px;
+  }
+  .later {
+    opacity: 0.7;
+  }
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-size: 700% 100%;
+  }
+  .row a {
+    padding-block: 3px;
+    overflow-wrap: anywhere;
+  }
+  .row a:hover {
+    color: rgb(var(--color-accent));
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .count {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 1120px) {
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 4px;
+    }
+    .days,
+    .head .days {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+    .head .days {
+      grid-row: 1;
+    }
+  }
+</style>

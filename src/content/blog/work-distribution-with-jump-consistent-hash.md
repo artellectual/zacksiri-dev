@@ -10,8 +10,6 @@ author: Zack Siri
 featured: false
 ---
 
-# Work Distribution with Jump Consistent Hashing
-
 On https://opsmaru.com, we run multiple (3) nodes to ensure high availability. This means we also have compute available on multiple machines. The app is written in elixir, so distributed computing comes naturally. The nodes are aware of each other using `:libcluster`. So if we run `Node.list()` we would see a list of nodes like the following. It doesn't output the node running the command but essentially there are 3 nodes if you include the node running this command.
 
 ```elixir
